@@ -1,0 +1,61 @@
+/* =========================================================
+   TEXTURAS E EFEITOS
+   ========================================================= */
+
+/* grão de papel (claro) / ferro fundido (escuro) */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  opacity: var(--grain-op); mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-modo="escuro"] body::before { mix-blend-mode: screen; }
+
+/* luz quente (claro) / brasa (escuro) */
+body::after {
+  content: ""; position: fixed; inset: -20%; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(40% 35% at 12% 0%, var(--brilho), transparent 70%),
+    radial-gradient(35% 30% at 100% 100%, color-mix(in srgb, var(--secondary) 12%, transparent), transparent 70%);
+  animation: respira 14s ease-in-out infinite alternate;
+}
+@keyframes respira { from { transform: translate(0, 0) scale(1); } to { transform: translate(2%, 3%) scale(1.06); } }
+
+/* trama de linho nas superfícies */
+.linho {
+  background-color: var(--surface);
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--text) 3.5%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--text) 2.5%, transparent) 0 1px, transparent 1px 4px);
+}
+
+/* onda desenhada à mão sob títulos */
+.onda {
+  display: block; width: 86px; height: 10px; margin-top: .35rem; background: var(--primary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='43' height='10'%3E%3Cpath d='M0 5 Q10.75 0 21.5 5 T43 5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='43' height='10'%3E%3Cpath d='M0 5 Q10.75 0 21.5 5 T43 5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x;
+}
+
+/* grão de foto + vinheta */
+.grao-foto { position: relative; overflow: hidden; }
+.grao-foto::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
+  background:
+    linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, .28)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+}
+
+/* aparecer ao rolar */
+.revela { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.revela.visivel { opacity: 1; transform: none; }
+
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes boia { 50% { transform: translateY(-10px) rotate(2deg); } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+/* transição circular do modo/tema */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .revela { opacity: 1; transform: none; }
+}

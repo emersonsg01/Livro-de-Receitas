@@ -1,0 +1,55 @@
+/* =========================================================
+   TEMAS × MODO CLARO / ESCURO
+   Fonte dos valores: docs/mockups/esboco-interface.html
+   Componentes usam SÓ estes tokens.
+   ========================================================= */
+
+[data-tema="terracota"][data-modo="claro"] {
+  --bg: #F5EDE1; --surface: #FFFBF5; --surface-2: #EFE3D2; --border: #E2D2BC;
+  --text: #3A2A20; --muted: #6E5948; --primary: #A84B29; --primary-ink: #fff;
+  --secondary: #5E6B3A; --accent: #E0A526; --shadow: rgba(90, 50, 20, .16);
+  --hero-a: #8E3A1E; --hero-b: #4A5530;
+}
+[data-tema="terracota"][data-modo="escuro"] {
+  --bg: #17120F; --surface: #221B16; --surface-2: #2C231D; --border: #3A2F27;
+  --text: #F3E8DA; --muted: #B9A693; --primary: #E07E50; --primary-ink: #1A120D;
+  --secondary: #A9B56E; --accent: #EBB24E; --shadow: rgba(0, 0, 0, .55);
+  --hero-a: #5A2412; --hero-b: #252B17;
+}
+[data-tema="ervas"][data-modo="claro"] {
+  --bg: #F3F0E6; --surface: #FDFCF7; --surface-2: #E6E8DA; --border: #D5D9C4;
+  --text: #1F2D26; --muted: #56635A; --primary: #2F5D4A; --primary-ink: #fff;
+  --secondary: #B84A33; --accent: #D9A13B; --shadow: rgba(30, 50, 40, .16);
+  --hero-a: #24493A; --hero-b: #7A3324;
+}
+[data-tema="ervas"][data-modo="escuro"] {
+  --bg: #101915; --surface: #17231E; --surface-2: #1F2F28; --border: #2B3E35;
+  --text: #E6EEE7; --muted: #9BAFA3; --primary: #6FB08F; --primary-ink: #0D1511;
+  --secondary: #E2735A; --accent: #E3B24F; --shadow: rgba(0, 0, 0, .55);
+  --hero-a: #163027; --hero-b: #4A1F16;
+}
+[data-tema="especiarias"][data-modo="claro"] {
+  --bg: #FAF3E3; --surface: #FFFCF4; --surface-2: #F2E4C4; --border: #E6D3A8;
+  --text: #3B2414; --muted: #725840; --primary: #9E2B25; --primary-ink: #fff;
+  --secondary: #A86A0E; --accent: #2E6E73; --shadow: rgba(110, 60, 10, .18);
+  --hero-a: #6E1A16; --hero-b: #8A5308;
+}
+[data-tema="especiarias"][data-modo="escuro"] {
+  --bg: #1A1210; --surface: #261A16; --surface-2: #33231D; --border: #45302A;
+  --text: #F7EAD7; --muted: #C2A88E; --primary: #E0574C; --primary-ink: #1A100D;
+  --secondary: #F0B23A; --accent: #5FB3B3; --shadow: rgba(0, 0, 0, .55);
+  --hero-a: #4A110E; --hero-b: #4D2F05;
+}
+
+[data-modo="claro"] {
+  --grain-op: .09;
+  --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+  --brilho: rgba(255, 240, 210, .55);
+  color-scheme: light;
+}
+[data-modo="escuro"] {
+  --grain-op: .16;
+  --glass: color-mix(in srgb, var(--surface) 70%, transparent);
+  --brilho: color-mix(in srgb, var(--primary) 22%, transparent);
+  color-scheme: dark;
+}
