@@ -21,3 +21,6 @@ test("prefixo não confunde rotas parecidas", () =>
 test("visitante pode ver receitas públicas", () => expect(destinoPortao({ logado: false }, "/receitas/galinhada")).toBeNull());
 test("logado e completo não precisa voltar a completar perfil", () =>
   expect(destinoPortao(ok, "/completar-perfil")).toBe("/"));
+test("catálogo de locais é livre para quem está completando o perfil", () =>
+  expect(destinoPortao({ ...ok, perfilCompleto: false }, "/api/locais")).toBeNull());
+test("catálogo de locais é livre para visitantes", () => expect(destinoPortao({ logado: false }, "/api/locais")).toBeNull());
