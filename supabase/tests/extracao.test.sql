@@ -1,5 +1,5 @@
 begin;
-select plan(28);
+select plan(29);
 
 -- e1 comum · e2 moderador · e3 admin · e4 outro comum
 insert into auth.users (id, email, instance_id, aud, role) values
@@ -119,6 +119,10 @@ select is(public.aprovar_receita(pg_temp.v('moq')), pg_temp.v('moq'), 'depois de
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}';
 select lives_ok($$ select public.definir_livro_bloqueado('cozinha-baiana', true) $$, 'admin marca livro como não importar');
 reset role;
+
+-- Importação em paralelo: dois inserts simultâneos com o mesmo título não podem escolher o mesmo slug.
+select ok((select prosrc from pg_proc where proname = 'gerar_slug') like '%pg_advisory_xact_lock%',
+  'gerar_slug serializa a escolha do slug (trava por tabela e texto)');
 
 select * from finish();
 rollback;

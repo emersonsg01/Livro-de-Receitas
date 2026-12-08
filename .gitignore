@@ -49,3 +49,7 @@ next-env.d.ts
 # supabase
 supabase/.branches
 supabase/.temp
+
+# páginas escaneadas dos livros (só o LEIA-ME vai para o Git)
+receitas-escaneadas/*
+!receitas-escaneadas/LEIA-ME.md

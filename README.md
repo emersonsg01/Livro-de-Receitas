@@ -42,6 +42,31 @@ Os links dos e-mails usam `token_hash` e são verificados em `/auth/confirm`, en
 - **Moderadores:** o admin promove em `/admin/usuarios` ("Tornar moderador"). Só o admin muda papéis e bloqueia; usuário bloqueado não envia receitas nem fotos.
 - **Armazenamento:** as fotos enviadas vão para o bucket **privado** `envios` (só o dono e a moderação leem). Ao aprovar, o servidor copia a foto para o bucket **público** `fotos` e apaga o original. Os dois buckets são criados pela migração `20261207000006_moderacao.sql`, com limite de 5 MB e só JPG, PNG e WebP.
 
+## Importar livros escaneados
+
+1. Ponha as páginas em `receitas-escaneadas/<Nome do livro>/` (JPG, PNG, HEIC ou PDF; veja o LEIA-ME da pasta).
+2. Configure uma IA no `.env.local`: `ANTHROPIC_API_KEY` (Claude) **ou** `IA_PROVEDOR=local` e `IA_LOCAL_MODELO` (LM Studio, Ollama etc.; passo a passo em "IA da extração").
+3. Veja quanto vai custar antes de gastar:
+
+   ```bash
+   npm run importar -- --simular
+   ```
+
+4. Importe tudo, ou só um livro:
+
+   ```bash
+   npm run importar
+   npm run importar -- --livro "Cozinha Baiana" --paralelo 2
+   ```
+
+- Cada página vira uma unidade com hash próprio. Rodar de novo **pula o que já foi concluído** e tenta de novo só as páginas que deram erro. Um mesmo arquivo copiado duas vezes também é pulado.
+- `--paralelo` controla quantas páginas são lidas ao mesmo tempo. O padrão é 3 com o Claude e 1 com IA local.
+- **Ctrl+C** termina as páginas em andamento e imprime o relatório parcial. Um segundo Ctrl+C sai na hora.
+- O relatório mostra a IA usada, as páginas concluídas, as puladas e as com erro, os tokens e o custo (IA local não tem custo de API).
+- As receitas entram como **pendentes**, com o lote do livro e a fonte ("Livro, p. N"), e aparecem na fila do `/admin`. A página escaneada fica no bucket privado `scans`; a foto do prato que a IA achar, recortada, fica como sugestão.
+- Ingrediente que não existe no cadastro vira **sugestão**: a receita só pode ser aprovada depois que a moderação ligar a sugestão a um ingrediente ou criar um novo.
+- Livros marcados como "não importar" no painel são ignorados.
+
 ## Testes
 
 ```bash

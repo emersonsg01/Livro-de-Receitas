@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "admin:criar": "tsx scripts/criar-admin.ts"
+    "admin:criar": "tsx scripts/criar-admin.ts",
+    "importar": "tsx scripts/importar.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

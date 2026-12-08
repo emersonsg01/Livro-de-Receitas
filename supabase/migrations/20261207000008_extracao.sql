@@ -282,3 +282,29 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 on conflict (id) do nothing;
 create policy "scans: moderação lê" on storage.objects for select
   using (bucket_id = 'scans' and public.eh_moderador());
+
+-- ===== Slug sem corrida: o importador grava páginas em paralelo, e duas receitas com o mesmo título
+-- escolhiam o mesmo slug (cada transação ainda não via a outra). A trava por tabela+texto dura até o fim
+-- da transação; a segunda espera a primeira terminar e então enxerga o slug já usado. =====
+create or replace function public.gerar_slug(texto text, tabela regclass) returns text
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  base text := trim(both '-' from regexp_replace(lower(public.imutavel_unaccent(coalesce(texto, ''))), '[^a-z0-9]+', '-', 'g'));
+  candidato text;
+  n int := 1;
+  existe boolean;
+begin
+  if base = '' then base := 'item'; end if;
+  perform pg_advisory_xact_lock(hashtext(tabela::text || ':' || base));
+  candidato := base;
+  loop
+    execute format('select exists(select 1 from %s where slug = $1)', tabela) into existe using candidato;
+    exit when not existe;
+    n := n + 1;
+    candidato := base || '-' || n;
+  end loop;
+  return candidato;
+end $$;
+revoke all on function public.gerar_slug(text, regclass) from public, anon, authenticated;
