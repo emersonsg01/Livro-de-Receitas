@@ -56,3 +56,36 @@ describe("paraPayload", () => {
     expect(paraPayload(r, 7).revisao_de).toBe(7);
   });
 });
+
+describe("envio pela câmera", () => {
+  const semIngredientes = { ing_id: [], ing_qtd: [], ing_un: [], ing_obs: [], ing_opc: [] };
+  const camera = {
+    origem: "camera", imagem_original: "envios/abc/scan-1.jpg", incertos: ["porcoes", "campo_inventado"],
+    sug_nome: ["erva-doce selvagem", ""], sug_qtd: ["1,5", ""], sug_un: ["colher", ""],
+  };
+
+  it("lê origem, scan, incertos e sugeridos, e põe no payload", () => {
+    const r = receitaSchema.parse(lerFormReceita(form(camera)));
+    const p = paraPayload(r);
+    expect(p).toMatchObject({
+      origem: "camera", imagem_original: "envios/abc/scan-1.jpg", campos_incertos: ["porcoes"],
+      sugeridos: [{ nome: "erva-doce selvagem", quantidade: 1.5, unidade: "colher" }],
+    });
+  });
+
+  it("sugeridos contam como ingrediente: só sugeridos já basta", () => {
+    expect(receitaSchema.safeParse(lerFormReceita(form({ ...camera, ...semIngredientes }))).success).toBe(true);
+    const nada = receitaSchema.safeParse(lerFormReceita(form({ ...semIngredientes, sug_nome: [""], sug_qtd: [""], sug_un: [""] })));
+    expect(nada.error?.issues.map((i) => i.message)).toContain("Adicione pelo menos um ingrediente.");
+  });
+
+  it("formulário comum não leva campos da câmera ao payload", () => {
+    const p = paraPayload(receitaSchema.parse(lerFormReceita(form())));
+    for (const k of ["origem", "imagem_original", "campos_incertos", "sugeridos"]) expect(k in p).toBe(false);
+  });
+
+  it("recusa scan fora de envios/", () => {
+    const r = receitaSchema.safeParse(lerFormReceita(form({ ...camera, imagem_original: "fotos/x.jpg" })));
+    expect(r.success).toBe(false);
+  });
+});

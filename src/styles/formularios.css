@@ -33,3 +33,15 @@
 .lista-envios p { margin: .2rem 0 0; }
 .selo-aprovada { background: color-mix(in srgb, var(--secondary) 22%, var(--surface)); }
 .selo-rejeitada { background: color-mix(in srgb, var(--primary) 18%, var(--surface)); }
+
+/* Câmera: "Fotografar página" e o "laser" de leitura enquanto a IA lê. */
+.camera-receita { display: grid; gap: .4rem; justify-items: start; margin-bottom: 1rem; }
+.camera-receita .meta { margin: 0; }
+.camera-botao { cursor: pointer; }
+.camera-input:focus-visible + .camera-botao { outline: 2px solid var(--primary); outline-offset: 3px; }
+.camera-input:disabled + .camera-botao { opacity: .6; cursor: progress; }
+.camera-lendo { position: relative; overflow: hidden; width: 100%; padding: .7rem 1rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; }
+.camera-lendo .laser { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: laser-leitura 1.4s ease-in-out infinite alternate; }
+@keyframes laser-leitura { to { top: calc(100% - 2px); } }
+@media (prefers-reduced-motion: reduce) { .camera-lendo .laser { animation: none; display: none; } }
+.camera-receita .aviso, .aviso-camera { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--text); border-radius: 14px; padding: .6rem 1rem; margin: 0; }

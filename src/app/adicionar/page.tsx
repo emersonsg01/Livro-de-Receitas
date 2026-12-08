@@ -19,7 +19,7 @@ export default async function Adicionar() {
       <h1>Adicionar receita</h1>
       <span className="onda" />
       <p className="meta">Toda receita enviada passa pela moderação antes de aparecer para todo mundo.</p>
-      <FormReceita acao={enviarReceita} paises={paises} pratos={pratos} rotuloEnviar="Enviar para revisão" mostrarCamera
+      <FormReceita acao={enviarReceita} paises={paises} pratos={pratos} rotuloEnviar="Enviar para revisão" uidCamera={usuario!.id}
         inicial={{ paisCodigo: perfil?.pais_codigo?.trim() ?? undefined }} />
     </div>
   );
