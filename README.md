@@ -122,6 +122,30 @@ Observações sobre a IA local:
 
 `IA_SIMULADA=1` devolve sempre a mesma receita, sem chamar IA nenhuma. Os testes de ponta a ponta usam esse modo. Ele é ignorado em produção. Se você já tiver um `npm run dev` aberto, rode-o com `IA_SIMULADA=1` antes do `npm run test:e2e`.
 
+## Publicar (Vercel + Supabase)
+
+Nada disso está ligado ainda: o projeto roda localmente. Para colocar no ar:
+
+1. **Banco (Supabase em nuvem).** Crie um projeto em [supabase.com](https://supabase.com/dashboard). Na raiz do repositório:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref-do-projeto>
+   npx supabase db push        # aplica supabase/migrations (tabelas, regras de acesso, buckets)
+   ```
+   O acervo inicial vem dos arquivos de seed (`supabase/seed.sql` e `supabase/seeds/`), que o `db push` não roda. Para levá-lo, use `npx supabase db push --include-seed` uma única vez.
+2. **Site (Vercel).** Importe o repositório em [vercel.com/new](https://vercel.com/new) (framework Next.js, sem mudar os comandos). Em **Settings › Environment Variables**, cadastre:
+   - `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase › Project Settings › API);
+   - `SUPABASE_SERVICE_ROLE_KEY` (mesma tela; **nunca** com prefixo `NEXT_PUBLIC_`);
+   - `NEXT_PUBLIC_SITE_URL` (ex.: `https://livro-de-receitas.vercel.app`);
+   - `META_APP_SECRET` (se usar login pelo Facebook);
+   - a IA da câmera (abaixo) e, se quiser, `EXTRACOES_DIA_POR_USUARIO`.
+3. **Auth.** Em Supabase › Authentication › URL Configuration: *Site URL* = o endereço do site; em *Redirect URLs* adicione `https://<seu-site>/auth/callback`. Copie os modelos de e-mail (seção “E-mails de confirmação e recuperação”).
+4. **Google e Meta.** Siga “Login com Google e Facebook”, trocando os endereços locais pelos de produção: o redirecionamento OAuth é `https://<ref>.supabase.co/auth/v1/callback`; na Meta, informe também `https://<seu-site>/privacidade` e a URL de exclusão de dados `https://<seu-site>/api/meta/exclusao-de-dados`. As chaves vão em Supabase › Authentication › Providers.
+5. **E-mail (SMTP).** O envio padrão do Supabase tem limite baixo por hora. Para uso real, configure um SMTP próprio em Authentication › Emails › SMTP Settings (Resend, SendGrid, Amazon SES…).
+6. **Administrador.** Com as variáveis do projeto em nuvem no ambiente (ou num `.env.local` temporário), rode `npm run admin:criar`. A senha provisória é `ADMIN_SENHA_INICIAL` e precisa ser trocada no primeiro acesso.
+7. **IA em produção.** A câmera roda no servidor da Vercel, então ele precisa alcançar a IA: use Claude (`ANTHROPIC_API_KEY`) ou uma IA local publicada num endereço acessível pela internet (`IA_PROVEDOR=local`, `IA_LOCAL_URL`, de preferência com `IA_LOCAL_CHAVE`). Um LM Studio em `localhost` no seu computador **não** é visto pela Vercel. A leitura pode levar até 2 minutos (`maxDuration` da página `/adicionar`). O importador de livros (`npm run importar`) roda na sua máquina, apontando para o projeto em nuvem.
+8. **Textos legais.** Revise `/termos`, `/privacidade` e `/exclusao-de-dados` antes de abrir ao público, de preferência com um advogado.
+
 ## Testes
 
 ```bash

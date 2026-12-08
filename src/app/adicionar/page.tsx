@@ -6,6 +6,8 @@ import { FormReceita } from "@/components/receitas/FormReceita";
 import { enviarReceita } from "./actions";
 
 export const metadata: Metadata = { title: "Adicionar receita" };
+// A leitura pela câmera (server action desta página) chama a IA e pode levar mais de um minuto.
+export const maxDuration = 120;
 
 export default async function Adicionar() {
   const { supabase, usuario } = await exigirEstado("/adicionar");

@@ -107,7 +107,7 @@ test.describe("celular", () => {
     page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
   test("páginas públicas sem rolagem horizontal", async ({ page }) => {
-    for (const caminho of ["/", "/entrar", "/explorar?ing=__FRANGO__", "/receitas/galinhada", "/pratos/arroz-com-frango-pelo-mundo"]) {
+    for (const caminho of ["/", "/entrar", "/explorar?ing=__FRANGO__", "/receitas/galinhada", "/pratos/arroz-com-frango-pelo-mundo", "/exclusao-de-dados"]) {
       await page.goto(url(caminho));
       expect(await semRolagemLateral(page), caminho).toBe(true);
     }
