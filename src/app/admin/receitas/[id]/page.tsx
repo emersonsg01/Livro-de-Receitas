@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pratosParaSelect, receitaPorId } from "@/lib/receitas/consultas";
-import { nomeDoAutor, urlDoScan } from "@/lib/moderacao/consultas";
+import { ingredientesCanonicos, nomeDoAutor, sugestoesDaReceita, urlPrivada } from "@/lib/moderacao/consultas";
 import { mensagemPainel } from "@/lib/moderacao/mensagens";
 import { ROTULO_CATEGORIA, ROTULO_DIFICULDADE, ROTULO_TIPO, formatarTempo } from "@/lib/receitas/tipos";
 import { AvisoPainel } from "@/components/admin/AvisoPainel";
 import { MotivoRejeicao } from "@/components/admin/MotivoRejeicao";
-import { aprovar, juntar, ligarPrato, recusar } from "../actions";
+import { aprovar, descartarFotoSugerida, juntar, ligarPrato, recusar, resolverSugestao } from "../actions";
 
 export const metadata: Metadata = { title: "Revisar receita" };
 
@@ -17,12 +17,15 @@ export default async function RevisarReceita({ params, searchParams }: PageProps
   const id = Number((await params).id);
   const r = await receitaPorId(id);
   if (!r) notFound();
-  const [original, autor, scan, pratos] = await Promise.all([
+  const [original, autor, scan, pratos, sugestoes, fotoSugerida] = await Promise.all([
     r.revisao_de ? receitaPorId(r.revisao_de) : Promise.resolve(null),
     nomeDoAutor(r.autor_id),
-    urlDoScan(r.imagem_original),
+    urlPrivada(r.imagem_original),
     pratosParaSelect(),
+    sugestoesDaReceita(r.id),
+    r.imagem ? Promise.resolve(null) : urlPrivada(r.imagem_sugerida),
   ]);
+  const canonicos = sugestoes.length ? await ingredientesCanonicos() : [];
   const msg = mensagemPainel(await searchParams);
   const incerto = (campo: string) => (r.campos_incertos.some((c) => c === campo || c.startsWith(`${campo}.`) || c.startsWith(`${campo}[`)) ? "incerto" : undefined);
   const dif = (a: unknown, b: unknown) => (original && JSON.stringify(a) !== JSON.stringify(b) ? "diferente" : undefined);
@@ -66,6 +69,38 @@ export default async function RevisarReceita({ params, searchParams }: PageProps
           </figure>
         )}
       </div>
+
+      {sugestoes.length > 0 && (
+        <section className="cartao linho revisao" aria-labelledby="titulo-sugestoes">
+          <h2 id="titulo-sugestoes">Ingredientes sugeridos pela IA</h2>
+          <p className="meta">Estes ingredientes não existem no cadastro. Crie ou ligue cada um a um existente para poder aprovar.</p>
+          <ul className="lista-sugestoes">
+            {sugestoes.map((g) => (
+              <li key={g.linha}>
+                <b>{g.nome}</b>{(g.quantidade != null || g.unidade) && <span className="meta"> · {[g.quantidade, g.unidade].filter((x) => x != null && x !== "").join(" ")}</span>}
+                <form action={resolverSugestao.bind(null, r.id, g.linha)} className="sugestao-acoes">
+                  <button className="btn btn-sec" name="acao" value="criar">Criar ingrediente “{g.nome}”</button>
+                  <label className="campo-rotulo" htmlFor={`ligar-${g.linha}`}>Ligar “{g.nome}” a</label>
+                  <select id={`ligar-${g.linha}`} name="ingrediente" className="entrada" defaultValue="">
+                    <option value="">Escolha…</option>
+                    {canonicos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                  </select>
+                  <button className="btn btn-sec" name="acao" value="ligar">Ligar a existente</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {fotoSugerida && (
+        <section className="cartao linho revisao foto-sugerida" aria-labelledby="titulo-foto-sugerida">
+          <h2 id="titulo-foto-sugerida">Foto sugerida</h2>
+          <img src={fotoSugerida} alt="Foto do prato sugerida" />
+          <p className="meta">Recortada da página pela IA. Ao aprovar, vira a foto da receita.</p>
+          <form action={descartarFotoSugerida.bind(null, r.id)}><button className="btn btn-sec">Descartar foto</button></form>
+        </section>
+      )}
 
       <section className="acoes-revisao" aria-label="Ações">
         {pendente && (

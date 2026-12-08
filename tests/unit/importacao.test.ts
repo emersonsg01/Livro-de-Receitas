@@ -7,7 +7,7 @@ import { EXTRACAO_SIMULADA } from "@/lib/ia/simulada";
 import type { ReceitaBruta } from "@/lib/ia/esquema";
 import type { PedidoProvedor, ProvedorIA, RespostaProvedor } from "@/lib/ia/tipos";
 
-type Registro = { id: number; hash: string; status: "processando" | "concluida" | "erro"; receitas: ReceitaParaGravar[]; erro?: string };
+type Registro = { id: number; hash: string; status: "processando" | "concluida" | "erro"; receitas: ReceitaParaGravar[]; erro?: string; custo?: number };
 
 function repoMemoria(inicial: { bloqueados?: string[] } = {}) {
   const importacoes: Registro[] = [];
@@ -19,14 +19,16 @@ function repoMemoria(inicial: { bloqueados?: string[] } = {}) {
     criarLote: async (livro) => lotes.push(livro),
     iniciar: async (_lote, _arquivo, _pagina, hash) => importacoes.push({ id: importacoes.length + 1, hash, status: "processando", receitas: [] }),
     salvarScan: async (caminho, bytes) => void scans.set(caminho, bytes),
-    concluir: async (id, receitas) => {
+    concluir: async (id, receitas, _uso, custo) => {
       const i = importacoes[id - 1];
+      i.custo = custo;
       i.status = "concluida";
       i.receitas = receitas;
       return receitas.length;
     },
-    falhar: async (id, erro) => {
+    falhar: async (id, erro, _uso, custo) => {
       const i = importacoes[id - 1];
+      i.custo = custo;
       i.status = "erro";
       i.erro = erro;
     },
@@ -196,8 +198,10 @@ describe("importarLivros", () => {
 
   it("soma tokens e custo, e o relatório diz qual IA foi usada", async () => {
     const { provedor } = provedorFalso(() => [receita("A")]);
-    const rel = await importarLivros({ ...opcoes, paralelo: 2 }, { repo: repoMemoria().repo, provedor, log: silencio, ...arquivos({ L: ["p1.jpg", "p2.jpg"] }) });
+    const mem = repoMemoria();
+    const rel = await importarLivros({ ...opcoes, paralelo: 2 }, { repo: mem.repo, provedor, log: silencio, ...arquivos({ L: ["p1.jpg", "p2.jpg"] }) });
     expect(rel.tokens).toEqual({ entrada: 2000, saida: 400 });
+    expect(mem.importacoes.map((i) => i.custo)).toEqual([(1000 * 4 + 200 * 20) / 1e6, (1000 * 4 + 200 * 20) / 1e6]);
     expect(rel.custoUsd).toBeCloseTo((2000 * 4 + 400 * 20) / 1e6, 8);
     const texto = formatarRelatorio(rel);
     expect(texto).toContain("Claude (claude-opus-5-5)");

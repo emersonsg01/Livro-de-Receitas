@@ -18,6 +18,8 @@ create table public.importacoes (
   erro text,
   tokens_entrada int not null default 0,
   tokens_saida int not null default 0,
+  -- custo da página em US$ (0 com IA local), calculado pelo importador com o preço do provedor usado
+  custo_usd numeric(12, 6) not null default 0,
   criado_em timestamptz not null default now()
 );
 -- Um mesmo conteúdo de página só é concluído uma vez (importação retomável).

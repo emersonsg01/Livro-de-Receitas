@@ -53,7 +53,11 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
           {ehAutor && !temEdicao && (
             <p style={{ marginTop: "1rem" }}><Link className="link" href={`/receitas/${r.slug}/editar`}>Editar receita</Link></p>
           )}
-          {r.fonte && <p className="meta" style={{ marginTop: "1rem" }}>Fonte: {r.fonte}</p>}
+          {r.fonte && (
+            <p className="meta" style={{ marginTop: "1rem" }}>
+              {r.origem === "livro" ? <>Adaptado de <cite>{r.fonte}</cite></> : <>Fonte: {r.fonte}</>}
+            </p>
+          )}
         </div>
       </div>
 

@@ -77,10 +77,75 @@ export async function nomeDoAutor(id: string | null): Promise<string> {
   return (await nomesDeAutores([id])).get(id) ?? "—";
 }
 
-/** URL assinada (10 min) do scan original no bucket privado "scans" (Fase 4). */
-export async function urlDoScan(caminho: string | null): Promise<string | null> {
-  if (!caminho) return null;
+/**
+ * URL assinada (10 min) de um arquivo privado guardado como "<bucket>/<chave>": "scans/…" (páginas dos
+ * livros e recortes do importador) ou "envios/…" (fotos de página da câmera). Outros buckets: null.
+ */
+export async function urlPrivada(caminho: string | null): Promise<string | null> {
+  const m = caminho?.match(/^(scans|envios)\/(.+)$/);
+  if (!m || m[2].includes("..")) return null;
   const supabase = await criarClienteServidor();
-  const { data } = await supabase.storage.from("scans").createSignedUrl(caminho.replace(/^scans\//, ""), 600);
+  const { data } = await supabase.storage.from(m[1]).createSignedUrl(m[2], 600);
   return data?.signedUrl ?? null;
+}
+
+export type LoteImportacao = {
+  id: number; livro: string; criadoEm: string; paginas: number; concluidas: number; comErro: number;
+  receitas: number; custoUsd: number; erros: { arquivo: string; pagina: number; erro: string }[];
+};
+
+/** Lotes do importador (mais recentes primeiro), com a soma das páginas e os erros de cada um. */
+export async function lotesImportacao(limite = 50): Promise<LoteImportacao[]> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("lotes")
+    .select("id, livro, criado_em, importacoes(id, arquivo, pagina, status, receitas_geradas, custo_usd, erro)")
+    .order("criado_em", { ascending: false }).limit(limite);
+  return (data ?? []).map((l) => {
+    const imps = l.importacoes ?? [];
+    return {
+      id: l.id, livro: l.livro, criadoEm: l.criado_em, paginas: imps.length,
+      concluidas: imps.filter((i) => i.status === "concluida").length,
+      comErro: imps.filter((i) => i.status === "erro").length,
+      receitas: imps.reduce((n, i) => n + i.receitas_geradas, 0),
+      custoUsd: imps.reduce((n, i) => n + Number(i.custo_usd), 0),
+      erros: imps.filter((i) => i.status === "erro")
+        .map((i) => ({ arquivo: i.arquivo, pagina: i.pagina, erro: i.erro ?? "Erro desconhecido." })),
+    };
+  });
+}
+
+/** Livros que já passaram pelo importador ou que estão marcados como "não importar". */
+export async function livrosImportacao(): Promise<{ livro: string; bloqueado: boolean }[]> {
+  const supabase = await criarClienteServidor();
+  const [{ data: lotes }, { data: bloqueados }] = await Promise.all([
+    supabase.from("lotes").select("livro").limit(1000),
+    supabase.from("livros_bloqueados").select("livro"),
+  ]);
+  const travados = new Set((bloqueados ?? []).map((b) => b.livro));
+  const nomes = new Set([...(lotes ?? []).map((l) => l.livro), ...travados]);
+  return [...nomes].sort((a, b) => a.localeCompare(b, "pt-BR")).map((livro) => ({ livro, bloqueado: travados.has(livro) }));
+}
+
+/** Páginas com erro em todos os lotes (para o cartão do resumo). */
+export async function contarErrosImportacao(): Promise<number> {
+  const supabase = await criarClienteServidor();
+  const { count } = await supabase.from("importacoes").select("id", { count: "exact", head: true }).eq("status", "erro");
+  return count ?? 0;
+}
+
+export type Sugestao = { linha: number; nome: string; quantidade: number | null; unidade: string | null };
+
+/** Ingredientes que a IA leu e que não existem no cadastro (precisam ser resolvidos antes de aprovar). */
+export async function sugestoesDaReceita(id: number): Promise<Sugestao[]> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("receita_ingredientes").select("id, nome_sugerido, quantidade, unidade, ordem")
+    .eq("receita_id", id).not("nome_sugerido", "is", null).order("ordem");
+  return (data ?? []).map((l) => ({ linha: l.id, nome: l.nome_sugerido!, quantidade: l.quantidade, unidade: l.unidade }));
+}
+
+/** Ingredientes do cadastro para o seletor "Ligar a existente". */
+export async function ingredientesCanonicos(): Promise<{ id: number; nome: string }[]> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("ingredientes").select("id, nome").order("nome").limit(5000);
+  return data ?? [];
 }

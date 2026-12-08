@@ -102,7 +102,7 @@ select is((select origem || '/' || coalesce(imagem_original, '-') from public.re
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}';
 select is((select count(*) from public.importacoes where lote_id = pg_temp.v('lote'))::int, 3, 'moderador lê importações');
-select is((select count(*) from storage.objects where bucket_id = 'scans')::int, 1, 'moderador lê scans');
+select is((select count(*) from storage.objects where bucket_id = 'scans' and name = 'cozinha-baiana/abc.jpg')::int, 1, 'moderador lê scans');
 select throws_ok($$ select public.aprovar_receita(pg_temp.v('moq')) $$, 'P0001', 'ingredientes_sugeridos',
   'não aprova com ingrediente sugerido (Review Focus 4)');
 select is(public.contar_lote(pg_temp.v('lote')), 1, 'lote não conta receita com sugestão (só a Cocada)');

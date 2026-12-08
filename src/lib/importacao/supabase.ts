@@ -47,13 +47,13 @@ export function repositorioSupabase(db: Cliente): RepositorioImportacao {
       const { error } = await db.storage.from(bucket).upload(chave, bytes, { contentType: tipo, upsert: true });
       if (error) throw new Error(`salvar ${caminho}: ${error.message}`);
     },
-    async concluir(impId, receitas, uso) {
-      exigir(await db.from("importacoes").update({ tokens_entrada: uso.entrada, tokens_saida: uso.saida }).eq("id", impId).select("id"), "tokens");
+    async concluir(impId, receitas, uso, custoUsd) {
+      exigir(await db.from("importacoes").update({ tokens_entrada: uso.entrada, tokens_saida: uso.saida, custo_usd: custoUsd }).eq("id", impId).select("id"), "tokens");
       return exigir(await db.rpc("gravar_importacao", { imp: impId, receitas: receitas as unknown as Json }), "gravar receitas");
     },
-    async falhar(impId, erro, uso) {
+    async falhar(impId, erro, uso, custoUsd) {
       const r = await db.from("importacoes")
-        .update({ status: "erro", erro: erro.slice(0, 1000), tokens_entrada: uso.entrada, tokens_saida: uso.saida })
+        .update({ status: "erro", erro: erro.slice(0, 1000), tokens_entrada: uso.entrada, tokens_saida: uso.saida, custo_usd: custoUsd })
         .eq("id", impId).select("id");
       exigir(r, "registrar erro");
     },

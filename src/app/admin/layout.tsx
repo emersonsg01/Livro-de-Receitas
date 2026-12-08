@@ -11,6 +11,7 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
         <Link href="/admin/receitas">Receitas</Link>
         <Link href="/admin/fotos">Fotos</Link>
         <Link href="/admin/ingredientes">Ingredientes</Link>
+        <Link href="/admin/importacoes">Importações</Link>
         <Link href="/admin/usuarios">Usuários</Link>
       </nav>
       <div className="painel-conteudo">{children}</div>

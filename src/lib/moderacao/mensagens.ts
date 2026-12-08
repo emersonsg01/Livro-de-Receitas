@@ -9,6 +9,7 @@ export function mensagemPainel(sp: Record<string, string | string[] | undefined>
     foto_aprovada: "Foto aprovada.", foto_recusada: "Foto recusada.",
     ing_criado: "Ingrediente criado.", ing_salvo: "Ingrediente salvo.", ing_mesclado: "Ingredientes mesclados.",
     usuario: "Usuário atualizado.",
+    sugestao: "Sugestão resolvida.", foto_descartada: "Foto sugerida descartada.", livro: "Livro atualizado.",
   };
   const erro: Record<string, string> = {
     falhou: "Não foi possível concluir. Atualize a página e tente de novo.",
@@ -20,6 +21,9 @@ export function mensagemPainel(sp: Record<string, string | string[] | undefined>
     ing_pai: "Família inválida: escolha um ingrediente existente que não seja ele mesmo nem um dos seus filhos.",
     ing_mescla: "Não foi possível mesclar: escolha outro ingrediente existente que não seja filho deste.",
     usuario: "Não foi possível atualizar o usuário.",
+    sugestoes: "Resolva os ingredientes sugeridos antes de aprovar.",
+    sugestao: "Escolha um ingrediente do cadastro para ligar.",
+    livro: "Só o admin pode mudar isso.",
   };
   return { ok: ok[um(sp.ok)], erro: erro[um(sp.erro)] };
 }

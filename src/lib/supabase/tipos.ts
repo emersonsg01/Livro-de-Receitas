@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"importacoes": {
                   Row: {
-                    "arquivo": string,"criado_em": string,"erro": string | null,"hash": string,"id": number,"lote_id": number,"pagina": number,"receitas_geradas": number,"status": string,"tokens_entrada": number,"tokens_saida": number
+                    "arquivo": string,"criado_em": string,"custo_usd": number,"erro": string | null,"hash": string,"id": number,"lote_id": number,"pagina": number,"receitas_geradas": number,"status": string,"tokens_entrada": number,"tokens_saida": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "arquivo": string,"criado_em"?: string,"erro"?: string | null,"hash": string,"id"?: number,"lote_id": number,"pagina"?: number,"receitas_geradas"?: number,"status"?: string,"tokens_entrada"?: number,"tokens_saida"?: number
+                    "arquivo": string,"criado_em"?: string,"custo_usd"?: number,"erro"?: string | null,"hash": string,"id"?: number,"lote_id": number,"pagina"?: number,"receitas_geradas"?: number,"status"?: string,"tokens_entrada"?: number,"tokens_saida"?: number
                   }
                   Update: {
-                    "arquivo"?: string,"criado_em"?: string,"erro"?: string | null,"hash"?: string,"id"?: number,"lote_id"?: number,"pagina"?: number,"receitas_geradas"?: number,"status"?: string,"tokens_entrada"?: number,"tokens_saida"?: number
+                    "arquivo"?: string,"criado_em"?: string,"custo_usd"?: number,"erro"?: string | null,"hash"?: string,"id"?: number,"lote_id"?: number,"pagina"?: number,"receitas_geradas"?: number,"status"?: string,"tokens_entrada"?: number,"tokens_saida"?: number
                   }
                   Relationships: [
                     {

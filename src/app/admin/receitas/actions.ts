@@ -4,11 +4,14 @@ import { redirect } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { errosPorCampo, lerFormReceita, paraPayload, receitaSchema } from "@/lib/receitas/envio";
 import type { EstadoReceita } from "@/components/receitas/FormReceita";
+import { publicarFotosSugeridas } from "@/lib/moderacao/foto-sugerida";
 
 export async function aprovar(id: number): Promise<void> {
   const supabase = await criarClienteServidor();
-  const { error } = await supabase.rpc("aprovar_receita", { alvo: id });
-  redirect(error ? `/admin/receitas/${id}?erro=falhou` : "/admin/receitas?ok=aprovada");
+  const { data: aprovada, error } = await supabase.rpc("aprovar_receita", { alvo: id });
+  if (error) redirect(`/admin/receitas/${id}?erro=${error.message.includes("ingredientes_sugeridos") ? "sugestoes" : "falhou"}`);
+  await publicarFotosSugeridas(supabase, { id: aprovada ?? id });
+  redirect("/admin/receitas?ok=aprovada");
 }
 
 export async function recusar(id: number, _: { erro?: string }, form: FormData): Promise<{ erro?: string }> {
@@ -23,6 +26,7 @@ export async function recusar(id: number, _: { erro?: string }, form: FormData):
 export async function aprovarLote(lote: number | null): Promise<void> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.rpc("aprovar_lote", { lote: lote ?? undefined });
+  if (!error) await publicarFotosSugeridas(supabase, { lote });
   const filtro = lote != null ? `lote=${lote}&` : "";
   redirect(error ? `/admin/receitas?${filtro}erro=falhou` : `/admin/receitas?${filtro}ok=lote&n=${data ?? 0}`);
 }
@@ -57,4 +61,20 @@ export async function salvarModeracao(id: number, _: EstadoReceita, form: FormDa
   const { error } = await supabase.rpc("salvar_receita_moderacao", { alvo: id, dados: paraPayload(r.data) as never });
   if (error) return { erro: "Não foi possível salvar. Tente de novo." };
   redirect(`/admin/receitas/${id}?ok=salva`);
+}
+
+/** Resolve um ingrediente sugerido pela IA: cria no cadastro ou liga a um existente. */
+export async function resolverSugestao(id: number, linha: number, form: FormData): Promise<void> {
+  const criar = form.get("acao") === "criar";
+  const ingrediente = Number.parseInt(String(form.get("ingrediente") ?? ""), 10);
+  if (!criar && !(ingrediente > 0)) redirect(`/admin/receitas/${id}?erro=sugestao`);
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("resolver_sugestao", criar ? { linha, criar: true } : { linha, ingrediente });
+  redirect(`/admin/receitas/${id}?${error ? "erro=falhou" : "ok=sugestao"}`);
+}
+
+export async function descartarFotoSugerida(id: number): Promise<void> {
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("descartar_imagem_sugerida", { alvo: id });
+  redirect(`/admin/receitas/${id}?${error ? "erro=falhou" : "ok=foto_descartada"}`);
 }

@@ -35,8 +35,8 @@ export interface RepositorioImportacao {
   iniciar(loteId: number, arquivo: string, pagina: number, hash: string): Promise<number>;
   /** `caminho` começa pelo bucket: "scans/<livro>/<hash>.jpg". */
   salvarScan(caminho: string, bytes: Buffer, tipo: string): Promise<void>;
-  concluir(impId: number, receitas: ReceitaParaGravar[], uso: Uso): Promise<number>;
-  falhar(impId: number, erro: string, uso: Uso): Promise<void>;
+  concluir(impId: number, receitas: ReceitaParaGravar[], uso: Uso, custoUsd: number): Promise<number>;
+  falhar(impId: number, erro: string, uso: Uso, custoUsd: number): Promise<void>;
   paises(): Promise<Set<string>>;
   ingredientes(): Promise<Canonico[]>;
 }
@@ -138,10 +138,11 @@ export async function importarLivros(opcoes: OpcoesImportacao, deps: Dependencia
     provedor: descreverProvedor(provedor), arquivos: 0, paginas: 0, puladas: 0, bloqueados: 0, concluidas: 0,
     erros: [], receitas: 0, tokens: { entrada: 0, saida: 0 }, custoUsd: 0, simulado: opcoes.simular, interrompido: false,
   };
+  const custoDe = (uso: Uso) => custoUsd(uso, provedor?.nome ?? "anthropic");
   const somar = (uso: Uso) => {
     rel.tokens.entrada += uso.entrada;
     rel.tokens.saida += uso.saida;
-    rel.custoUsd += custoUsd(uso, provedor?.nome ?? "anthropic");
+    rel.custoUsd += custoDe(uso);
   };
 
   const [bloqueados, concluidos] = await Promise.all([repo.livrosBloqueados(), repo.hashesConcluidos()]);
@@ -236,7 +237,7 @@ export async function importarLivros(opcoes: OpcoesImportacao, deps: Dependencia
           }
           paraBanco.push(paraGravar(r, casarIngredientes(r.ingredientes, canonicos), `${livro}, p. ${t.numero}`, original, sugerida));
         }
-        const gravadas = await repo.concluir(impId, paraBanco, uso);
+        const gravadas = await repo.concluir(impId, paraBanco, uso, custoDe(uso));
         somar(uso);
         rel.concluidas++;
         rel.receitas += gravadas;
@@ -247,7 +248,7 @@ export async function importarLivros(opcoes: OpcoesImportacao, deps: Dependencia
         rel.erros.push({ arquivo: rotulo, mensagem });
         log(`erro ${rotulo}: ${mensagem}`);
         try {
-          await repo.falhar(impId, mensagem, uso);
+          await repo.falhar(impId, mensagem, uso, custoDe(uso));
         } catch (e2) {
           log(`erro ao registrar a falha de ${rotulo}: ${(e2 as Error).message}`);
         }

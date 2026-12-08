@@ -18,7 +18,7 @@ export type ReceitaCompleta = {
   tempo_preparo_min: number | null; tempo_cozimento_min: number | null; dificuldade: Dificuldade | null;
   passos: string[]; dicas: string | null; imagem: string | null; status: "pendente" | "aprovada" | "rejeitada";
   fonte: string | null; autor_id: string | null; revisao_de: number | null;
-  campos_incertos: string[]; imagem_original: string | null; lote_id: number | null; origem: "livro" | "camera" | "usuario";
+  campos_incertos: string[]; imagem_original: string | null; imagem_sugerida: string | null; lote_id: number | null; origem: "livro" | "camera" | "usuario";
   motivo_rejeicao: string | null; criado_em: string;
   pais: { codigo: string; nome: string } | null;
   regiao: { nome: string } | null;
@@ -28,7 +28,7 @@ export type ReceitaCompleta = {
 };
 
 const SELECT_RECEITA = `id, slug, titulo, nome_original, descricao, tipo, categoria, porcoes, tempo_preparo_min, tempo_cozimento_min,
-      dificuldade, passos, dicas, imagem, status, fonte, autor_id, revisao_de, campos_incertos, imagem_original, lote_id, origem,
+      dificuldade, passos, dicas, imagem, status, fonte, autor_id, revisao_de, campos_incertos, imagem_original, imagem_sugerida, lote_id, origem,
       motivo_rejeicao, criado_em,
       pais:paises(codigo, nome), regiao:regioes(nome), prato:pratos(id, nome, slug),
       receita_ingredientes(ordem, quantidade, unidade, observacao, opcional, ingrediente:ingredientes(id, nome)),
@@ -45,7 +45,8 @@ async function carregarReceita(campo: "slug" | "id", valor: string | number): Pr
     pais: data.pais ?? null,
     regiao: data.regiao ?? null,
     prato: data.prato ?? null,
-    ingredientes: ri.map((x) => ({
+    // Linhas só sugeridas pela IA (sem ingrediente do cadastro) ficam de fora: a moderação as vê à parte.
+    ingredientes: ri.flatMap((x) => (x.ingrediente ? [x] : [])).map((x) => ({
       id: x.ingrediente!.id, nome: x.ingrediente!.nome, quantidade: x.quantidade, unidade: x.unidade,
       observacao: x.observacao, opcional: x.opcional,
     })),

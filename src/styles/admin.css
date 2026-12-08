@@ -45,3 +45,18 @@
 .form-ingrediente .entrada { margin: 0; }
 .acoes-usuario { display: flex; gap: .4rem; flex-wrap: wrap; }
 .acoes-usuario .btn { padding: .35rem .7rem; font-size: 13px; }
+
+/* Importações e sugestões da IA */
+.lista-sugestoes { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .8rem; }
+.lista-sugestoes > li { border: 1px solid var(--border); border-radius: 14px; padding: .7rem 1rem; }
+.sugestao-acoes { display: grid; grid-template-columns: auto 1fr; gap: .4rem .6rem; align-items: center; margin-top: .5rem; }
+.sugestao-acoes > button:first-child { grid-column: 1 / -1; justify-self: start; }
+.sugestao-acoes .campo-rotulo { margin: 0; }
+.sugestao-acoes .entrada { margin: 0; }
+@media (max-width: 600px) { .sugestao-acoes { grid-template-columns: 1fr; } }
+.foto-sugerida img { max-width: min(100%, 360px); border-radius: 12px; display: block; margin: .4rem 0; }
+.lista-livros { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.lista-livros > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; border: 1px solid var(--border); border-radius: 14px; padding: .6rem 1rem; }
+.lista-livros form { margin: 0; }
+.selo-livro { font-size: 13px; color: var(--muted); }
+.lista-erros { margin: .3rem 0 1rem; padding-left: 1.2rem; }
