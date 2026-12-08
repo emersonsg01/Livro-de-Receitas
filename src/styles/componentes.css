@@ -125,7 +125,7 @@ a.link:hover { text-decoration: underline; }
 .segmento button[aria-checked="true"], .segmento button.on { background: var(--surface); box-shadow: 0 2px 8px var(--shadow); font-weight: 600; }
 
 /* ---------- rodapé ---------- */
-footer.assinatura { position: relative; z-index: 1; text-align: center; padding: 1.6rem 1rem; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); }
+footer.assinatura { position: relative; z-index: 1; background: var(--bg); text-align: center; padding: 1.6rem 1rem; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); }
 footer.assinatura a { color: var(--primary); text-decoration: none; }
 footer.assinatura a:hover { text-decoration: underline; }
 .modo-btn .icone-lua { display: none; }

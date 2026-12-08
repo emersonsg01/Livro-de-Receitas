@@ -254,6 +254,8 @@ Referência visual: `docs/mockups/esboco-interface.html`.
 - Contraste mínimo WCAG AA em todos os 6 temas. Com `prefers-reduced-motion`, todas as
   animações ficam desligadas.
 
+**Verificação de contraste (Fase 1, 7/12/2026):** axe-core (`color-contrast`, WCAG AA) em `/`, `/entrar` e `/cadastro` nos 6 temas (3 paletas × claro/escuro) — zero violações. Nenhum token mudou; o rodapé ganhou fundo sólido `var(--bg)` para que a textura e o fundo da página não reduzam o contraste do texto discreto. Teste: `tests/e2e/qualidade.spec.ts`.
+
 ### 8.8 Infra
 
 Next.js (App Router, TypeScript) na Vercel · Supabase (Postgres, Auth, Storage) ·
