@@ -67,6 +67,57 @@ Os links dos e-mails usam `token_hash` e são verificados em `/auth/confirm`, en
 - Ingrediente que não existe no cadastro vira **sugestão**: a receita só pode ser aprovada depois que a moderação ligar a sugestão a um ingrediente ou criar um novo.
 - Livros marcados como "não importar" no painel são ignorados.
 
+## IA da extração
+
+A mesma IA lê as páginas do importador e as fotos da câmera (botão "📷 Fotografar página" em `/adicionar`). Escolha **uma** opção no `.env.local`:
+
+### Claude (padrão)
+
+```env
+ANTHROPIC_API_KEY=sk-ant-...
+# opcional; padrão claude-opus-5-5
+ANTHROPIC_MODELO=
+```
+
+- Crie a chave em <https://console.anthropic.com/> (Settings → API Keys). Ela fica só no servidor: nunca use o prefixo `NEXT_PUBLIC_`.
+- Custo aproximado: US$ 4 por milhão de tokens de entrada e US$ 20 por milhão de saída. Uma página custa alguns centavos. Use `npm run importar -- --simular` para estimar antes.
+- A câmera tem um limite por pessoa a cada 24 h: `EXTRACOES_DIA_POR_USUARIO` (padrão 10).
+
+### IA local (LM Studio, Ollama ou outro servidor compatível com a API da OpenAI)
+
+O modelo precisa ter **visão** (ler imagens).
+
+**LM Studio**
+
+1. Baixe um modelo com visão. Na busca, ele aparece com o ícone de olho e vem com um arquivo `mmproj`. Exemplos: Gemma 3/4 com visão, Qwen2.5-VL, ou o Bonsai 27B da lmstudio-community.
+2. Carregue o modelo e abra a aba **Developer** → **Start Server** (porta 1234).
+3. No `.env.local`:
+
+   ```env
+   IA_PROVEDOR=local
+   IA_LOCAL_URL=http://localhost:1234/v1
+   IA_LOCAL_MODELO=<identificador do modelo, como aparece no LM Studio>
+   ```
+
+**Ollama**
+
+1. `ollama pull qwen2.5vl` (ou `ollama pull gemma3`).
+2. O servidor já fica em `http://localhost:11434`.
+3. No `.env.local`: `IA_PROVEDOR=local`, `IA_LOCAL_URL=http://localhost:11434/v1`, `IA_LOCAL_MODELO=qwen2.5vl`.
+
+Outros servidores no formato da OpenAI funcionam igual. `IA_LOCAL_CHAVE` é para os que pedem chave.
+
+Observações sobre a IA local:
+
+- Não tem custo de API. O importador usa 1 página por vez (`--paralelo` muda isso).
+- Modelos pequenos erram mais: trocam números, pulam passos, inventam ingredientes. Nada vai ao ar sem a moderação revisar, e os campos que a IA marca como incertos aparecem destacados.
+- Se o modelo não aceitar o formato estruturado (`json_schema`), o app tenta de novo pedindo JSON comum.
+- Num site publicado, a IA local precisa rodar num computador que o servidor do site consiga acessar.
+
+### IA simulada (testes)
+
+`IA_SIMULADA=1` devolve sempre a mesma receita, sem chamar IA nenhuma. Os testes de ponta a ponta usam esse modo. Ele é ignorado em produção. Se você já tiver um `npm run dev` aberto, rode-o com `IA_SIMULADA=1` antes do `npm run test:e2e`.
+
 ## Testes
 
 ```bash

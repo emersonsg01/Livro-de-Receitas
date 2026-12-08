@@ -26,12 +26,12 @@ export default function Privacidade() {
         <li>Confirmar a idade mínima de 13 anos (data de nascimento).</li>
         <li>Mostrar a origem regional das receitas e entender de onde vêm nossos usuários (país, estado e cidade, sempre de forma agregada).</li>
         <li>Moderar e publicar o conteúdo que você envia.</li>
-        <li>Ler imagens de receitas com inteligência artificial, quando você usa a câmera ou o envio de páginas. As imagens são processadas por um provedor de IA (Anthropic) apenas para extrair a receita.</li>
+        <li>Ler imagens de receitas com inteligência artificial, quando você usa a câmera ou o envio de páginas. As imagens são processadas por um provedor de IA (Anthropic, ou um modelo rodando no servidor do próprio site) apenas para extrair a receita.</li>
       </ul>
       <p>Não vendemos seus dados e não os usamos para publicidade.</p>
 
       <h2>3. Com quem compartilhamos</h2>
-      <p>Somente com provedores necessários para o funcionamento do app: hospedagem e banco de dados (Supabase e Vercel), login social (Google e Meta, se você escolher) e leitura de imagens (Anthropic). Seu nome aparece publicamente apenas como autor de receitas e fotos aprovadas.</p>
+      <p>Somente com provedores necessários para o funcionamento do app: hospedagem e banco de dados (Supabase e Vercel), login social (Google e Meta, se você escolher) e leitura de imagens (Anthropic, quando o site usa o Claude). Seu nome aparece publicamente apenas como autor de receitas e fotos aprovadas.</p>
 
       <h2>4. Por quanto tempo guardamos</h2>
       <p>Enquanto sua conta existir. Ao excluir a conta, apagamos seus dados pessoais; receitas já aprovadas podem permanecer no ar sem identificar você.</p>

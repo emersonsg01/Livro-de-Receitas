@@ -1,6 +1,7 @@
 import { test, expect, devices, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { clienteAdmin, criarUsuarioConfirmado, entrar } from "./apoio/usuarios";
+import { JPEG_TESTE } from "./apoio/imagem";
 
 let frango = 0;
 let pendente = 0;
@@ -12,7 +13,14 @@ test.beforeAll(async () => {
 });
 const url = (c: string) => c.replace("__FRANGO__", String(frango)).replace("__PENDENTE__", String(pendente));
 // Páginas que exigem login (como moderador): formulário, perfil e painel.
-const PAGINAS_LOGADO = ["/adicionar", "/perfil", "/admin", "/admin/receitas", "/admin/receitas/__PENDENTE__", "/admin/ingredientes", "/admin/usuarios"];
+const PAGINAS_LOGADO = ["/adicionar", "/perfil", "/admin", "/admin/receitas", "/admin/receitas/__PENDENTE__", "/admin/ingredientes", "/admin/usuarios", "/admin/importacoes"];
+
+/** Lê uma foto pela câmera (IA_SIMULADA no servidor de testes): o formulário fica preenchido, com avisos e destaques. */
+async function preencherPelaCamera(page: Page) {
+  await page.goto("/adicionar");
+  await page.getByLabel("📷 Fotografar página").setInputFiles({ name: "pagina.jpg", mimeType: "image/jpeg", buffer: JPEG_TESTE });
+  await expect(page.getByText("Confira os campos destacados.")).toBeVisible({ timeout: 20_000 });
+}
 
 const TEMAS = ["terracota", "ervas", "especiarias"] as const;
 const APARENCIAS = ["claro", "escuro"] as const;
@@ -60,6 +68,16 @@ for (const tema of TEMAS) {
       await entrar(page, m.email, m.senha);
       await semViolacoesDeContraste(page, tema, aparencia, PAGINAS_LOGADO);
     });
+    test(`contraste AA do formulário preenchido pela câmera em ${tema}/${aparencia}`, async ({ page }) => {
+      const u = await criarUsuarioConfirmado({ perfilCompleto: true });
+      await clienteAdmin().from("profiles").update({ tema, aparencia }).eq("user_id", u.id);
+      await fixarTema(page, tema, aparencia);
+      await entrar(page, u.email, u.senha);
+      await preencherPelaCamera(page);
+      const r = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+      const resumo = r.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`));
+      expect(resumo, resumo.join("\n")).toEqual([]);
+    });
   }
 }
 
@@ -102,6 +120,13 @@ test.describe("celular", () => {
       await page.goto(url(caminho));
       expect(await semRolagemLateral(page), caminho).toBe(true);
     }
+  });
+
+  test("formulário preenchido pela câmera sem rolagem horizontal", async ({ page }) => {
+    const u = await criarUsuarioConfirmado({ perfilCompleto: true });
+    await entrar(page, u.email, u.senha);
+    await preencherPelaCamera(page);
+    expect(await semRolagemLateral(page)).toBe(true);
   });
 
   test("completar perfil sem rolagem horizontal", async ({ page }) => {
