@@ -2,6 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Categoria, Dificuldade, TipoReceita } from "@/lib/receitas/tipos";
+import type { Filtros } from "@/lib/receitas/filtros";
+import { FALTANDO_PADRAO, POR_PAGINA } from "@/lib/receitas/filtros";
+import type { ResumoReceita } from "@/lib/receitas/tipos";
 
 export type IngredienteDaReceita = {
   id: number; nome: string; quantidade: number | null; unidade: string | null;
@@ -47,4 +50,51 @@ export const receitaPorSlug = cache(async (slug: string): Promise<ReceitaComplet
     })),
     fotos: (data.fotos_pratos ?? []).filter((f) => f.status === "aprovada").map(({ id, imagem, legenda }) => ({ id, imagem, legenda })),
   } as ReceitaCompleta;
+});
+
+
+/** Executa buscar_receitas com os filtros já validados. */
+export async function buscar(f: Filtros): Promise<{ itens: ResumoReceita[]; total: number }> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("buscar_receitas", {
+    ing: f.ing,
+    max_faltando: f.ing.length ? (f.faltando ?? FALTANDO_PADRAO) : undefined,
+    contar_basicos: f.basicos,
+    termo: f.termo || undefined,
+    tipo_f: f.tipo ?? undefined,
+    categoria_f: f.categoria ?? undefined,
+    continente_f: f.continente ?? undefined,
+    pais_f: f.pais ?? undefined,
+    tempo_max: f.tempo ?? undefined,
+    dificuldade_f: f.dificuldade ?? undefined,
+    limite: POR_PAGINA,
+    deslocamento: (f.pagina - 1) * POR_PAGINA,
+  });
+  if (error) throw new Error(`buscar_receitas: ${error.message}`);
+  const itens = data ?? [];
+  return { itens, total: Number(itens[0]?.total_resultados ?? 0) };
+}
+
+/** Nomes dos ingredientes escolhidos (para remontar os chips a partir da URL). */
+export async function ingredientesPorIds(ids: number[]): Promise<{ id: number; nome: string }[]> {
+  if (!ids.length) return [];
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("ingredientes").select("id, nome").in("id", ids);
+  const porId = new Map((data ?? []).map((i) => [i.id, i]));
+  return ids.map((id) => porId.get(id)).filter((x): x is { id: number; nome: string } => !!x);
+}
+
+/** Opções dos filtros: continentes e países que têm receitas aprovadas. */
+export const opcoesDeFiltro = cache(async () => {
+  const supabase = await criarClienteServidor();
+  const [{ data: continentes }, { data: receitas }] = await Promise.all([
+    supabase.from("continentes").select("id, nome").order("nome"),
+    supabase.from("receitas").select("pais:paises(codigo, nome)").eq("status", "aprovada"),
+  ]);
+  const paises = new Map<string, string>();
+  for (const r of receitas ?? []) if (r.pais) paises.set(r.pais.codigo, r.pais.nome);
+  return {
+    continentes: (continentes ?? []).filter((c) => c.nome !== "Antártida"),
+    paises: [...paises].map(([codigo, nome]) => ({ codigo, nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt")),
+  };
 });

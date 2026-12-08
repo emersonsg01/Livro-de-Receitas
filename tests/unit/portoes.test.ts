@@ -24,3 +24,7 @@ test("logado e completo não precisa voltar a completar perfil", () =>
 test("catálogo de locais é livre para quem está completando o perfil", () =>
   expect(destinoPortao({ ...ok, perfilCompleto: false }, "/api/locais")).toBeNull());
 test("catálogo de locais é livre para visitantes", () => expect(destinoPortao({ logado: false }, "/api/locais")).toBeNull());
+test("sugestões de ingredientes são livres para visitantes", () =>
+  expect(destinoPortao({ logado: false }, "/api/ingredientes")).toBeNull());
+test("sugestões de ingredientes são livres para quem está completando o perfil", () =>
+  expect(destinoPortao({ ...ok, perfilCompleto: false }, "/api/ingredientes")).toBeNull());
