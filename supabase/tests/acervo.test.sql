@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(11);
 
 insert into auth.users (id, email, instance_id, aud, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'autor@teste.local', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'),
@@ -28,7 +28,8 @@ select throws_ok($$ insert into public.receitas (titulo, tipo, categoria, autor_
   '42501', null, 'usuário não publica direto como aprovada');
 select is((select count(*) from public.receitas where autor_id = auth.uid())::int, 1,
   'autor enxerga o próprio envio pendente');
-update public.receitas set status = 'aprovada' where autor_id = auth.uid();
+select throws_ok($$ update public.receitas set status = 'aprovada' where autor_id = auth.uid() $$, '42501', null,
+  'autor não aprova a própria pendente (Fase 3: autor pode corrigir a pendente, mas não mudar o status)');
 reset role;
 select is((select status::text from public.receitas
   where autor_id = '00000000-0000-0000-0000-0000000000a1'), 'pendente',
