@@ -21,7 +21,13 @@ for (const tema of TEMAS) {
         await page.goto(caminho);
         await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
         await expect(page.locator("html")).toHaveAttribute("data-modo", aparencia);
-        // espera as animações de entrada terminarem para medir as cores finais
+        // rola como um leitor (dispara os elementos que aparecem ao rolar) e espera as
+        // animações/transições finitas terminarem para medir as cores finais
+        await page.evaluate(async () => {
+          for (let y = 0; y <= document.body.scrollHeight; y += innerHeight / 2) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+          scrollTo(0, 0);
+        });
+        await page.waitForTimeout(100);
         await page.evaluate(() => Promise.all(document.getAnimations()
           .filter((a) => a.effect?.getTiming().iterations !== Infinity)
           .map((a) => a.finished.catch(() => {}))));

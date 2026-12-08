@@ -149,3 +149,38 @@ export const listarPratos = cache(async (): Promise<ResumoPrato[]> => {
     .filter((p) => p.variacoes > 0)
     .sort((a, b) => b.variacoes - a.variacoes || a.nome.localeCompare(b.nome, "pt"));
 });
+
+/** Números da faixa da página inicial (só conteúdo aprovado). */
+export const numerosDoAcervo = cache(async () => {
+  const supabase = await criarClienteServidor();
+  const [r, paises, pratos, fotos] = await Promise.all([
+    supabase.from("receitas").select("id", { count: "exact", head: true }).eq("status", "aprovada"),
+    supabase.from("receitas").select("pais_id").eq("status", "aprovada").not("pais_id", "is", null),
+    listarPratos(),
+    supabase.from("fotos_pratos").select("id", { count: "exact", head: true }).eq("status", "aprovada"),
+  ]);
+  return {
+    receitas: r.count ?? 0,
+    paises: new Set((paises.data ?? []).map((x) => x.pais_id)).size,
+    pratos: pratos.length,
+    fotos: fotos.count ?? 0,
+  };
+});
+
+/** Receitas aprovadas mais recentes, no formato dos cartões. */
+export const receitasRecentes = cache(async (limite = 8): Promise<ResumoReceita[]> => {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase
+    .from("receitas")
+    .select("id, slug, titulo, tipo, categoria, tempo_preparo_min, tempo_cozimento_min, dificuldade, imagem, pais:paises(codigo, nome), prato:pratos(nome)")
+    .eq("status", "aprovada").is("revisao_de", null)
+    .order("criado_em", { ascending: false }).order("id", { ascending: false })
+    .limit(limite);
+  return (data ?? []).map((r) => ({
+    id: r.id, slug: r.slug, titulo: r.titulo, tipo: r.tipo, categoria: r.categoria,
+    pais_codigo: r.pais?.codigo ?? "", pais_nome: r.pais?.nome ?? "",
+    tempo_total: (r.tempo_preparo_min ?? 0) + (r.tempo_cozimento_min ?? 0),
+    dificuldade: r.dificuldade as ResumoReceita["dificuldade"], imagem: r.imagem as string, prato_nome: r.prato?.nome ?? "",
+    total: 0, tenho: 0, faltando: [], porcentagem: 0, total_resultados: 0,
+  }));
+});

@@ -134,20 +134,21 @@ footer.assinatura a:hover { text-decoration: underline; }
 
 /* ---------- hero da página inicial ---------- */
 .hero {
-  border-radius: 30px; padding: clamp(2rem, 5vw, 3.6rem); position: relative; overflow: hidden; isolation: isolate;
+  border-radius: 30px; padding: clamp(2rem, 5vw, 3.6rem); position: relative; isolation: isolate;
   background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #fff; box-shadow: 0 30px 60px -30px var(--shadow);
 }
+.hero-fundo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; z-index: -1; }
 .hero .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; z-index: -1; animation: flutua 16s ease-in-out infinite alternate; }
 .hero .b1 { width: 420px; height: 420px; background: var(--accent); top: -160px; right: -80px; }
 .hero .b2 { width: 360px; height: 360px; background: var(--primary); bottom: -180px; left: 20%; animation-duration: 20s; }
 .hero .b3 { width: 260px; height: 260px; background: var(--secondary); top: 30%; right: 30%; opacity: .35; animation-duration: 24s; }
 @keyframes flutua { from { transform: translate(0, 0) scale(1); } to { transform: translate(-40px, 30px) scale(1.15); } }
 .hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .09;
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .09; border-radius: inherit;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 18v14a5 5 0 0 0 10 0V18M27 18v44'/%3E%3Cpath d='M112 16c7 0 9 9 9 15s-4 11-9 11-9-5-9-11 2-15 9-15zM112 42v22'/%3E%3Cpath d='M28 110c12-22 34-22 46-10-12 12-34 20-46 10zM28 110l28-9'/%3E%3Ccircle cx='115' cy='112' r='14'/%3E%3Ccircle cx='115' cy='112' r='6'/%3E%3Cpath d='M66 62l6 6m6-12l-12 12'/%3E%3C/svg%3E");
 }
 .hero::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .25; mix-blend-mode: overlay;
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .25; mix-blend-mode: overlay; border-radius: inherit;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.05; max-width: 13ch; text-shadow: 0 2px 20px rgba(0, 0, 0, .25); margin: 0; }
@@ -170,3 +171,5 @@ footer.assinatura a:hover { text-decoration: underline; }
 .campo-busca input { border: none; outline: none; background: none; font: inherit; color: var(--text); flex: 1; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 @media (max-width: 860px) { .prato-hero, .vapor, .ingrediente-voa { display: none; } }
+
+.busca-ing .btn { margin-top: .3rem; }
