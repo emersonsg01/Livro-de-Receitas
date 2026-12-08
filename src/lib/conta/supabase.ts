@@ -16,6 +16,9 @@ export function repositorioConta(db: SupabaseClient<Database>): RepositorioConta
       ok(r, "papel");
       return r.data?.papel ?? null;
     },
+    async bloquear(uid) {
+      ok(await db.from("profiles").update({ bloqueado: true }).eq("user_id", uid), "bloquear");
+    },
     async apagarReceitasNaoAprovadas(uid) {
       ok(await db.from("receitas").delete().eq("autor_id", uid).neq("status", "aprovada"), "apagar receitas");
     },

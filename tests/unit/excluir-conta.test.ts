@@ -13,6 +13,7 @@ function falso(op: { papel?: string | null; falharRemocaoUmaVez?: boolean } = {}
   };
   const repo: RepositorioConta = {
     papel: async () => (passos.push("papel"), op.papel === undefined ? "usuario" : op.papel),
+    bloquear: async () => void passos.push("bloquear"),
     apagarReceitasNaoAprovadas: async () => void passos.push("apagarReceitas"),
     marcarAprovadas: async () => void passos.push("marcarAprovadas"),
     fotosDoUsuario: async () => (passos.push("fotosDoUsuario"), [...estado.fotos]),
@@ -32,11 +33,12 @@ function falso(op: { papel?: string | null; falharRemocaoUmaVez?: boolean } = {}
 const log = () => {};
 
 describe("excluirConta", () => {
-  it("segue a ordem: recusa admin, receitas, arquivos, fotos, usuário", async () => {
+  it("segue a ordem: recusa admin, bloqueia novos envios, receitas, arquivos, fotos, usuário", async () => {
     const { repo, passos } = falso();
     await excluirConta(UID, { repo, log });
     expect(passos).toEqual([
       "papel",
+      "bloquear",
       "apagarReceitas",
       "marcarAprovadas",
       "fotosDoUsuario",

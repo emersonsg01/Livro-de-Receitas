@@ -22,3 +22,12 @@ create table public.pedidos_exclusao (
 );
 alter table public.pedidos_exclusao enable row level security;
 -- Sem políticas: só a service role lê e grava.
+
+-- Envio de arquivo exige perfil: um JWT ainda válido de quem excluiu a conta (ou está
+-- excluindo) não deixa arquivos órfãos em envios/<uid>/.
+drop policy "envios: dono envia na própria pasta" on storage.objects;
+create policy "envios: dono envia na própria pasta" on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'envios' and (storage.foldername(name))[1] = auth.uid()::text and not public.eh_bloqueado()
+    and exists (select 1 from public.profiles where user_id = auth.uid())
+  );

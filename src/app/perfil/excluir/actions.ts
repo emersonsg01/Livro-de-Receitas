@@ -17,7 +17,7 @@ export async function excluirMinhaConta(_: EstadoForm, form: FormData): Promise<
   try {
     await excluirConta(user.id, { repo: repositorioConta(criarClienteAdmin()), log: (m) => console.info(m) });
   } catch (e) {
-    const msg = e instanceof Error && /administrador/.test(e.message) ? e.message : "Não foi possível excluir a conta agora. Tente de novo em instantes.";
+    const msg = e instanceof Error && /administrador/.test(e.message) ? e.message : "A exclusão começou mas não terminou. Tente de novo para concluir.";
     if (!/administrador/.test(msg)) console.error("excluir conta:", e);
     return { erro: msg };
   }

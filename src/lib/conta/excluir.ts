@@ -4,6 +4,8 @@
 
 export interface RepositorioConta {
   papel(uid: string): Promise<string | null>;
+  /** Marca o perfil como bloqueado: as regras do banco recusam novos envios durante a exclusão. */
+  bloquear(uid: string): Promise<void>;
   /** Pendentes, rejeitadas e revisões pendentes do usuário. */
   apagarReceitasNaoAprovadas(uid: string): Promise<void>;
   /** Aprovadas ficam públicas: marca "autor removido" e descarta o scan privado (imagem_original). */
@@ -26,6 +28,8 @@ export async function excluirConta(uid: string, deps: { repo: RepositorioConta; 
   if (!UUID.test(uid)) throw new Error("Identificador de usuário inválido.");
   if ((await repo.papel(uid)) === "admin") throw new Error("A conta do administrador não pode ser excluída por aqui.");
 
+  // Primeiro bloqueia: nada enviado em outra aba durante a exclusão escapa da limpeza.
+  await repo.bloquear(uid);
   await repo.apagarReceitasNaoAprovadas(uid);
   await repo.marcarAprovadas(uid);
 
