@@ -1,0 +1,131 @@
+/* Receitas, cartões, prato pelo mundo e busca — portado de docs/mockups/esboco-interface.html (só tokens). */
+
+/* fundos das "fotos" (sem foto real): gradientes a partir dos tokens */
+.f1 { background: linear-gradient(135deg, var(--accent), var(--primary)); }
+.f2 { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, var(--surface)), color-mix(in srgb, var(--primary) 85%, var(--text))); }
+.f3 { background: linear-gradient(135deg, var(--secondary), color-mix(in srgb, var(--secondary) 55%, var(--text))); }
+.f4 { background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--text))); }
+.f5 { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, var(--primary)), var(--secondary)); }
+.f6 { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 70%, var(--surface)), var(--accent)); }
+
+.secao-tit { display: flex; align-items: end; justify-content: space-between; margin: 2.8rem 0 1.1rem; gap: 1rem; flex-wrap: wrap; }
+.secao-tit h2 { font-size: 1.75rem; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.2rem; }
+
+.card {
+  display: block; color: inherit; text-decoration: none; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 20px; overflow: hidden; position: relative;
+  transform: translateY(var(--ty, 0)); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;
+  box-shadow: 0 4px 12px -8px var(--shadow);
+}
+.card:hover, .card:focus-visible { --ty: -5px; box-shadow: 0 26px 50px -22px var(--shadow); }
+.card:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.foto { aspect-ratio: 4 / 3; display: grid; place-items: center; font-size: 4rem; position: relative; overflow: hidden; }
+.foto > span, .mini > span, .g > span { display: inline-block; transition: transform .6s cubic-bezier(.2,.7,.2,1); filter: drop-shadow(0 10px 14px rgba(0,0,0,.3)); }
+.card:hover .foto > span, .card:hover .mini > span { transform: scale(1.15) rotate(-4deg); }
+.foto img, .receita-foto img, .mini img, .g img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foto::after, .g::after, .receita-foto::after, .mini::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.25));
+}
+.card .corpo { padding: 1rem 1.1rem 1.2rem; position: relative; }
+.card h3 { font-size: 1.15rem; margin: .35rem 0 .25rem; }
+.card .falta { font-size: 13px; color: var(--muted); margin-top: .35rem; }
+.barra { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: .55rem; }
+.barra > i { display: block; height: 100%; background: var(--secondary); border-radius: inherit; }
+.porcentagem { font-weight: 700; color: var(--text); }
+
+/* faixa de números */
+.faixa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 1.5rem; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: var(--border); }
+.faixa div { padding: 1rem 1.2rem; text-align: center; background: var(--surface); }
+.faixa b { display: block; font-family: var(--font-serif); font-size: 1.6rem; color: var(--text); }
+.faixa span { font-size: 13px; color: var(--muted); }
+
+/* receita */
+.receita-topo { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem; align-items: center; }
+.receita-topo h1 { font-size: clamp(2.2rem, 4vw, 3.1rem); margin: .4rem 0; }
+.receita-foto { border-radius: 28px; aspect-ratio: 1 / 1; display: grid; place-items: center; font-size: 9rem; position: relative; overflow: hidden; box-shadow: 0 30px 60px -30px var(--shadow); }
+.receita-foto > span { filter: drop-shadow(0 24px 24px rgba(0,0,0,.35)); animation: boia 6s ease-in-out infinite; }
+.infos { display: flex; margin: 1.3rem 0; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.infos div { flex: 1; font-size: 12.5px; color: var(--muted); padding: .7rem .9rem; border-right: 1px solid var(--border); }
+.infos div:last-child { border-right: none; }
+.infos b { display: block; font-size: 1.15rem; color: var(--text); font-family: var(--font-serif); }
+.duas-col { display: grid; grid-template-columns: 350px 1fr; gap: 2rem; margin-top: 2.5rem; align-items: start; }
+.ficha { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.4rem 1.4rem 1rem; position: relative; transform: rotate(-.6deg); box-shadow: 0 18px 30px -22px var(--shadow); }
+.ficha::before { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px; transform: rotate(2deg); background: color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 3px; opacity: .8; }
+.ingredientes { padding: 0; margin: 0; }
+.ingredientes li { list-style: none; display: flex; gap: .7rem; padding: .55rem 0; border-bottom: 1px dashed var(--border); align-items: center; transition: opacity .25s; }
+.ingredientes li:has(input:checked) { opacity: .55; text-decoration: line-through; text-decoration-color: var(--primary); }
+.ingredientes input { accent-color: var(--primary); width: 18px; height: 18px; flex: none; }
+.passos { padding: 0; margin: 0; }
+.passos li { list-style: none; display: flex; gap: 1rem; margin-bottom: 1.3rem; }
+.passos .n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: var(--primary-ink); display: grid; place-items: center; font-family: var(--font-serif); font-weight: 700; box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 14%, transparent); }
+.passos p { margin: .4rem 0 0; }
+.selo { display: inline-block; font-size: 12.5px; font-weight: 700; padding: .3rem .7rem; border-radius: 999px; background: var(--accent); color: var(--text); }
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; }
+.galeria .g { border-radius: 16px; aspect-ratio: 1; display: grid; place-items: center; font-size: 3rem; position: relative; overflow: hidden; }
+.galeria .g small { position: absolute; bottom: 6px; left: 8px; font-size: 11px; color: #fff; z-index: 2; font-weight: 600; }
+.trilha { font-size: 13px; color: var(--muted); }
+.trilha a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.trilha a:hover { text-decoration: underline; }
+
+/* prato pelo mundo */
+.mae-topo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; }
+.mae-topo h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.05; margin: .6rem 0; }
+.mapa { border-radius: 26px; aspect-ratio: 2 / 1; border: 1px solid var(--border); position: relative; overflow: hidden; background: radial-gradient(circle at 50% 40%, var(--surface), var(--surface-2)); }
+.mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapa .terra { fill: color-mix(in srgb, var(--secondary) 45%, var(--surface-2)); }
+.mapa .grade-mapa { stroke: var(--border); stroke-width: .15; fill: none; }
+.pino {
+  position: absolute; transform: translate(-50%, -100%); background: var(--primary); color: var(--primary-ink);
+  font-size: 12px; font-weight: 600; padding: .22rem .55rem; border-radius: 8px; white-space: nowrap;
+  box-shadow: 0 6px 14px -4px var(--shadow); text-decoration: none; animation: cai .6s cubic-bezier(.4,1.6,.5,1) both; z-index: 1;
+}
+.pino:hover, .pino:focus-visible { z-index: 2; outline: 2px solid var(--text); }
+.pino::after { content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--primary); border-bottom: 0; }
+@keyframes cai { from { transform: translate(-50%, -160%); opacity: 0; } }
+.continente { margin-top: 2.2rem; }
+.continente h2 { font-size: 1.25rem; margin-bottom: .9rem; display: flex; align-items: center; gap: .6rem; }
+.continente h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+.variacoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.card.var { display: flex; gap: 1rem; padding: .8rem; align-items: center; }
+.var .mini { width: 84px; height: 84px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 2.4rem; position: relative; overflow: hidden; }
+.var h3 { font-size: 1.05rem; margin: 0 0 .2rem; }
+
+/* explorar */
+.layout-busca { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; align-items: start; }
+.filtros { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.2rem; position: sticky; top: 100px; }
+.filtros h2 { font-size: 11.5px; font-family: var(--font-sans, inherit); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 1.1rem 0 .5rem; font-weight: 700; }
+.filtros h2:first-child { margin-top: 0; }
+.filtros select, .filtros input[type="search"] { width: 100%; padding: .5rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+.seg { display: flex; background: var(--surface-2); border-radius: 11px; padding: 3px; border: 0; margin: 0; }
+.seg label { flex: 1; text-align: center; padding: .42rem; border-radius: 8px; font-size: 14px; cursor: pointer; transition: background .25s, box-shadow .25s; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--surface); box-shadow: 0 2px 8px var(--shadow); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--primary); }
+
+/* seletor de ingredientes */
+.seletor-ing { position: relative; }
+.seletor-ing .lista {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: .3rem; list-style: none;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 36px -18px var(--shadow);
+  max-height: 260px; overflow: auto;
+}
+.seletor-ing .lista li { padding: .5rem .7rem; border-radius: 8px; cursor: pointer; }
+.seletor-ing .lista li[aria-selected="true"], .seletor-ing .lista li:hover { background: var(--surface-2); }
+.seletor-ing .lista small { color: var(--muted); }
+.chip-ing { display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .45rem .32rem .8rem; border-radius: 999px; background: var(--primary); color: var(--primary-ink); font-size: 14px; font-weight: 600; animation: pop .35s cubic-bezier(.4,1.8,.5,1); }
+.chip-ing button { border: 0; background: color-mix(in srgb, var(--primary-ink) 22%, transparent); color: inherit; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; line-height: 1; font-size: 15px; }
+.chips-ing { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .6rem; }
+.mais { display: flex; justify-content: center; margin-top: 1.6rem; }
+
+@media (max-width: 860px) {
+  .layout-busca, .mae-topo, .receita-topo, .duas-col { grid-template-columns: 1fr; }
+  .filtros { position: static; }
+  .faixa { grid-template-columns: repeat(2, 1fr); }
+  .receita-foto { font-size: 6rem; aspect-ratio: 16 / 10; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pino, .chip-ing, .receita-foto > span { animation: none; }
+  .card, .card .foto > span, .ingredientes li { transition: none; }
+}

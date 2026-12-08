@@ -44,7 +44,8 @@ test.describe("movimento reduzido", () => {
 
 test.describe("celular", () => {
   // iPhone 13 (viewport, escala, toque) no Chromium do projeto
-  const { defaultBrowserType: _, ...iphone } = devices["iPhone 13"];
+  const iphone: Partial<typeof devices["iPhone 13"]> = { ...devices["iPhone 13"] };
+  delete iphone.defaultBrowserType;
   test.use(iphone);
   const semRolagemLateral = (page: Page) =>
     page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);

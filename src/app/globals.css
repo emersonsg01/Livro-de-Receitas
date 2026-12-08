@@ -2,6 +2,7 @@
 @import "../styles/temas.css";
 @import "../styles/texturas.css";
 @import "../styles/componentes.css";
+@import "../styles/receitas.css";
 
 @theme inline {
   --color-bg: var(--bg);
