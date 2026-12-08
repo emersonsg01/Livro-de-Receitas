@@ -1,0 +1,23 @@
+import { expect, test } from "vitest";
+import { destinoPortao } from "@/lib/portoes";
+
+const ok = { logado: true, perfilCompleto: true, precisaTrocarSenha: false, papel: "usuario" } as const;
+
+test("visitante em rota pública passa", () => expect(destinoPortao({ logado: false }, "/")).toBeNull());
+test("visitante em /perfil vai para entrar", () =>
+  expect(destinoPortao({ logado: false }, "/perfil")).toBe("/entrar?volta=%2Fperfil"));
+test("troca de senha tem prioridade sobre perfil", () =>
+  expect(destinoPortao({ ...ok, perfilCompleto: false, precisaTrocarSenha: true }, "/perfil")).toBe("/trocar-senha"));
+test("perfil incompleto é levado a completar, inclusive na home", () =>
+  expect(destinoPortao({ ...ok, perfilCompleto: false }, "/")).toBe("/completar-perfil"));
+test("perfil incompleto pode ler termos", () =>
+  expect(destinoPortao({ ...ok, perfilCompleto: false }, "/termos")).toBeNull());
+test("usuário comum fora do admin", () => expect(destinoPortao(ok, "/admin")).toBe("/"));
+test("moderador entra no admin", () => expect(destinoPortao({ ...ok, papel: "moderador" }, "/admin/fila")).toBeNull());
+test("sem loop na própria página do portão", () =>
+  expect(destinoPortao({ ...ok, precisaTrocarSenha: true }, "/trocar-senha")).toBeNull());
+test("prefixo não confunde rotas parecidas", () =>
+  expect(destinoPortao({ logado: false }, "/entrarx")).toBe("/entrar?volta=%2Fentrarx"));
+test("visitante pode ver receitas públicas", () => expect(destinoPortao({ logado: false }, "/receitas/galinhada")).toBeNull());
+test("logado e completo não precisa voltar a completar perfil", () =>
+  expect(destinoPortao(ok, "/completar-perfil")).toBe("/"));
