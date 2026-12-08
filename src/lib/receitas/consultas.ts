@@ -98,3 +98,54 @@ export const opcoesDeFiltro = cache(async () => {
     paises: [...paises].map(([codigo, nome]) => ({ codigo, nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt")),
   };
 });
+
+export type VariacaoDoPrato = {
+  slug: string; titulo: string; tipo: TipoReceita; categoria: Categoria;
+  tempo_total: number; regiao: string | null;
+  pais: { codigo: string; nome: string; continente: string } | null;
+};
+export type PratoCompleto = { id: number; nome: string; slug: string; descricao: string | null; variacoes: VariacaoDoPrato[] };
+
+/** Prato aprovado + variações aprovadas (com país e continente). */
+export const pratoPorSlug = cache(async (slug: string): Promise<PratoCompleto | null> => {
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase
+    .from("pratos")
+    .select(`id, nome, slug, descricao, status,
+      receitas(slug, titulo, tipo, categoria, tempo_preparo_min, tempo_cozimento_min, status, revisao_de,
+        regiao:regioes(nome), pais:paises(codigo, nome, continente:continentes(nome)))`)
+    .eq("slug", slug)
+    .eq("status", "aprovada")
+    .maybeSingle();
+  if (!data) return null;
+  const variacoes = (data.receitas ?? [])
+    .filter((r) => r.status === "aprovada" && r.revisao_de === null)
+    .map((r) => ({
+      slug: r.slug, titulo: r.titulo, tipo: r.tipo, categoria: r.categoria,
+      tempo_total: (r.tempo_preparo_min ?? 0) + (r.tempo_cozimento_min ?? 0),
+      regiao: r.regiao?.nome ?? null,
+      pais: r.pais ? { codigo: r.pais.codigo, nome: r.pais.nome, continente: r.pais.continente?.nome ?? "" } : null,
+    }))
+    .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
+  return { id: data.id, nome: data.nome, slug: data.slug, descricao: data.descricao, variacoes };
+});
+
+export type ResumoPrato = { id: number; nome: string; slug: string; variacoes: number; paises: string[]; categoria: Categoria | null };
+
+/** Pratos aprovados com a contagem de variações aprovadas, do que tem mais variações para o que tem menos. */
+export const listarPratos = cache(async (): Promise<ResumoPrato[]> => {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase
+    .from("pratos")
+    .select("id, nome, slug, receitas(status, revisao_de, categoria, pais:paises(nome))")
+    .eq("status", "aprovada");
+  return (data ?? [])
+    .map((p) => {
+      const ok = (p.receitas ?? []).filter((r) => r.status === "aprovada" && r.revisao_de === null);
+      const paises = [...new Set(ok.map((r) => r.pais?.nome).filter((x): x is string => !!x))];
+      return { id: p.id, nome: p.nome, slug: p.slug, variacoes: ok.length, paises, categoria: ok[0]?.categoria ?? null };
+    })
+    .filter((p) => p.variacoes > 0)
+    .sort((a, b) => b.variacoes - a.variacoes || a.nome.localeCompare(b.nome, "pt"));
+});
