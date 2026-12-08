@@ -1,0 +1,29 @@
+import { clienteAdmin } from "./usuarios";
+
+type Opcoes = {
+  autorId: string | null; titulo?: string; status?: "pendente" | "aprovada" | "rejeitada";
+  lote?: number; incertos?: string[]; revisaoDe?: number; motivo?: string; passos?: string[]; ingredientes?: string[];
+};
+
+/** Cria uma receita direto no banco (service role) para os testes. */
+export async function criarReceita(op: Opcoes): Promise<{ id: number; slug: string; titulo: string }> {
+  const admin = clienteAdmin();
+  const titulo = op.titulo ?? `Receita e2e ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const { data: br } = await admin.from("paises").select("id").eq("codigo", "BR").single();
+  const { data, error } = await admin.from("receitas").insert({
+    titulo, tipo: "salgado", categoria: "prato_principal", autor_id: op.autorId, status: op.status ?? "aprovada",
+    pais_id: br!.id, lote_id: op.lote ?? null, campos_incertos: op.incertos ?? [], revisao_de: op.revisaoDe ?? null,
+    motivo_rejeicao: op.motivo ?? null, passos: op.passos ?? ["Misture tudo.", "Sirva."],
+  }).select("id, slug").single();
+  if (error || !data) throw error ?? new Error("falha ao criar receita");
+  const nomes = op.ingredientes ?? ["arroz"];
+  const { data: ings } = await admin.from("ingredientes").select("id, nome").in("nome", nomes);
+  await admin.from("receita_ingredientes").insert(
+    nomes.map((n, i) => ({ receita_id: data.id, ingrediente_id: ings!.find((x) => x.nome === n)!.id, ordem: i + 1 })),
+  );
+  return { id: data.id, slug: data.slug, titulo };
+}
+
+export async function bloquear(userId: string) {
+  await clienteAdmin().from("profiles").update({ bloqueado: true }).eq("user_id", userId);
+}

@@ -16,10 +16,10 @@ export type ReceitaCompleta = {
   tipo: TipoReceita; categoria: Categoria; porcoes: number | null;
   tempo_preparo_min: number | null; tempo_cozimento_min: number | null; dificuldade: Dificuldade | null;
   passos: string[]; dicas: string | null; imagem: string | null; status: "pendente" | "aprovada" | "rejeitada";
-  fonte: string | null;
+  fonte: string | null; autor_id: string | null; revisao_de: number | null;
   pais: { codigo: string; nome: string } | null;
   regiao: { nome: string } | null;
-  prato: { nome: string; slug: string } | null;
+  prato: { id: number; nome: string; slug: string } | null;
   ingredientes: IngredienteDaReceita[];
   fotos: { id: number; imagem: string; legenda: string | null }[];
 };
@@ -31,8 +31,8 @@ export const receitaPorSlug = cache(async (slug: string): Promise<ReceitaComplet
   const { data } = await supabase
     .from("receitas")
     .select(`id, slug, titulo, nome_original, descricao, tipo, categoria, porcoes, tempo_preparo_min, tempo_cozimento_min,
-      dificuldade, passos, dicas, imagem, status, fonte,
-      pais:paises(codigo, nome), regiao:regioes(nome), prato:pratos(nome, slug),
+      dificuldade, passos, dicas, imagem, status, fonte, autor_id, revisao_de,
+      pais:paises(codigo, nome), regiao:regioes(nome), prato:pratos(id, nome, slug),
       receita_ingredientes(ordem, quantidade, unidade, observacao, opcional, ingrediente:ingredientes(id, nome)),
       fotos_pratos(id, imagem, legenda, status)`)
     .eq("slug", slug)
@@ -181,4 +181,25 @@ export const receitasRecentes = cache(async (limite = 8): Promise<ResumoReceita[
     dificuldade: r.dificuldade as ResumoReceita["dificuldade"], imagem: r.imagem as string, prato_nome: r.prato?.nome ?? "",
     total: 0, tenho: 0, faltando: [], porcentagem: 0, total_resultados: 0,
   }));
+});
+
+/** Id do usuário logado (ou null). */
+export const usuarioAtualId = cache(async (): Promise<string | null> => {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.auth.getUser();
+  return data.user?.id ?? null;
+});
+
+/** Há uma edição pendente desta receita visível ao usuário atual (o autor ou a moderação)? */
+export async function edicaoPendente(receitaId: number): Promise<boolean> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("receitas").select("id").eq("revisao_de", receitaId).eq("status", "pendente").limit(1);
+  return (data ?? []).length > 0;
+}
+
+/** Pratos aprovados (id e nome) para os selects dos formulários. */
+export const pratosParaSelect = cache(async (): Promise<{ id: number; nome: string }[]> => {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("pratos").select("id, nome").eq("status", "aprovada").order("nome");
+  return data ?? [];
 });

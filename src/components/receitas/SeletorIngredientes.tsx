@@ -11,7 +11,7 @@ type Sugestao = { id: number; nome: string; casou: string };
  */
 export function SeletorIngredientes({
   iniciais = [], nomeCampo = "ing", rotulo = "Ingredientes que você tem", placeholder = "Digite um ingrediente… (ex.: mandioca, aipim, macaxeira)",
-  aoMudar, rotuloVisivel = false,
+  aoMudar, rotuloVisivel = false, mostrarChips = true,
 }: {
   iniciais?: IngredienteEscolhido[];
   nomeCampo?: string;
@@ -19,6 +19,8 @@ export function SeletorIngredientes({
   placeholder?: string;
   aoMudar?: (escolhidos: IngredienteEscolhido[]) => void;
   rotuloVisivel?: boolean;
+  /** false quando o pai mostra a lista (ex.: linhas do formulário de receita). */
+  mostrarChips?: boolean;
 }) {
   const id = useId();
   const [escolhidos, setEscolhidos] = useState<IngredienteEscolhido[]>(iniciais);
@@ -94,7 +96,7 @@ export function SeletorIngredientes({
           ))}
         </ul>
       )}
-      {escolhidos.length > 0 && (
+      {mostrarChips && escolhidos.length > 0 && (
         <ul className="chips-ing" aria-label="Ingredientes escolhidos" style={{ padding: 0, listStyle: "none" }}>
           {escolhidos.map((e) => (
             <li key={e.id} className="chip-ing">

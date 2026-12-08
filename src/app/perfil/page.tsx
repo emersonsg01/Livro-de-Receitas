@@ -9,7 +9,8 @@ import { sair } from "./actions";
 
 export const metadata: Metadata = { title: "Meu perfil" };
 
-export default async function Perfil() {
+export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
+  const enviada = (await searchParams).enviada === "1";
   const { supabase, usuario } = await exigirEstado("/perfil");
   const [{ data: perfil }, paises] = await Promise.all([
     supabase.from("profiles").select("nome, sobrenome, data_nascimento, pais_codigo, estado, cidade").eq("user_id", usuario!.id).single(),
@@ -27,6 +28,10 @@ export default async function Perfil() {
         </div>
         <form action={sair}><button className="btn btn-sec">Sair</button></form>
       </header>
+
+      {enviada && (
+        <p className="aviso-ok" role="status">Receita enviada para revisão. Avisaremos aqui quando for aprovada.</p>
+      )}
 
       <section className="cartao linho" aria-labelledby="t-dados">
         <h2 id="t-dados" style={{ margin: 0, fontSize: "1.4rem" }}>Seus dados</h2>

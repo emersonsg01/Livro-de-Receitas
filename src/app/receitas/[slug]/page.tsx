@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { receitaPorSlug } from "@/lib/receitas/consultas";
+import { edicaoPendente, receitaPorSlug, usuarioAtualId } from "@/lib/receitas/consultas";
 import { EMOJI_CATEGORIA, ROTULO_CATEGORIA, ROTULO_DIFICULDADE, ROTULO_TIPO, formatarTempo, fundoDe } from "@/lib/receitas/tipos";
 
 export async function generateMetadata({ params }: PageProps<"/receitas/[slug]">): Promise<Metadata> {
@@ -17,6 +17,9 @@ function quantidade(q: number | null): string {
 export default async function PaginaReceita({ params }: PageProps<"/receitas/[slug]">) {
   const r = await receitaPorSlug((await params).slug);
   if (!r) notFound();
+  const uid = await usuarioAtualId();
+  const ehAutor = !!uid && r.autor_id === uid && r.status === "aprovada";
+  const temEdicao = ehAutor && (await edicaoPendente(r.id));
   const total = (r.tempo_preparo_min ?? 0) + (r.tempo_cozimento_min ?? 0);
   const origem = [r.pais?.nome, r.regiao?.nome].filter(Boolean).join(" · ");
 
@@ -32,6 +35,7 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
             {origem}
           </p>
           {r.status === "pendente" && <p><span className="selo">Aguardando revisão</span></p>}
+          {temEdicao && <p role="status"><span className="selo">Sua edição está aguardando revisão</span></p>}
           <h1>{r.titulo}</h1>
           <span className="onda" />
           {r.nome_original && r.nome_original !== r.titulo && <p className="meta">Nome original: <i>{r.nome_original}</i></p>}
@@ -46,6 +50,9 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
             <button className="btn btn-primario" disabled aria-describedby="fotos-em-breve">📸 Eu fiz! Enviar foto</button>
             <span id="fotos-em-breve" className="meta">Envio de fotos em breve</span>
           </div>
+          {ehAutor && !temEdicao && (
+            <p style={{ marginTop: "1rem" }}><Link className="link" href={`/receitas/${r.slug}/editar`}>Editar receita</Link></p>
+          )}
           {r.fonte && <p className="meta" style={{ marginTop: "1rem" }}>Fonte: {r.fonte}</p>}
         </div>
       </div>

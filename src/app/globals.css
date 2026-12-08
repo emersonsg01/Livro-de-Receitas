@@ -3,6 +3,7 @@
 @import "../styles/texturas.css";
 @import "../styles/componentes.css";
 @import "../styles/receitas.css";
+@import "../styles/formularios.css";
 
 @theme inline {
   --color-bg: var(--bg);
