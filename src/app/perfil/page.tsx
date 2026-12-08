@@ -6,15 +6,18 @@ import { FormSenha } from "@/components/perfil/FormSenha";
 import { OpcoesTema } from "@/components/tema/SeletorTema";
 import { FormDados } from "./FormDados";
 import { sair } from "./actions";
+import { meusEnvios } from "@/lib/moderacao/consultas";
+import { MeusEnvios } from "@/components/perfil/MeusEnvios";
 
 export const metadata: Metadata = { title: "Meu perfil" };
 
 export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
   const enviada = (await searchParams).enviada === "1";
   const { supabase, usuario } = await exigirEstado("/perfil");
-  const [{ data: perfil }, paises] = await Promise.all([
+  const [{ data: perfil }, paises, envios] = await Promise.all([
     supabase.from("profiles").select("nome, sobrenome, data_nascimento, pais_codigo, estado, cidade").eq("user_id", usuario!.id).single(),
     listarPaises(supabase),
+    meusEnvios(usuario!.id),
   ]);
   const temSenha = usuario!.app_metadata?.providers?.includes("email") ?? usuario!.app_metadata?.provider === "email";
 
@@ -32,6 +35,8 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
       {enviada && (
         <p className="aviso-ok" role="status">Receita enviada para revisão. Avisaremos aqui quando for aprovada.</p>
       )}
+
+      <MeusEnvios receitas={envios.receitas} fotos={envios.fotos} />
 
       <section className="cartao linho" aria-labelledby="t-dados">
         <h2 id="t-dados" style={{ margin: 0, fontSize: "1.4rem" }}>Seus dados</h2>

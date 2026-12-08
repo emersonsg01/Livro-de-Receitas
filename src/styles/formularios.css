@@ -24,3 +24,12 @@
 .btn-icone:hover, .btn-icone:focus-visible { border-color: var(--primary); color: var(--primary); }
 .aviso-ok { background: color-mix(in srgb, var(--secondary) 14%, var(--surface)); border: 1px solid var(--secondary); color: var(--text);
   border-radius: 14px; padding: .8rem 1rem; margin: 0; font-weight: 600; }
+.abas { margin-bottom: .6rem; }
+.abas button { flex: 1; padding: .42rem; border-radius: 8px; font: inherit; font-size: 14px; background: none; border: 0; color: inherit; cursor: pointer; }
+.abas button.on { background: var(--surface); box-shadow: 0 2px 8px var(--shadow); font-weight: 600; }
+.abas button:focus-visible { outline: 2px solid var(--primary); }
+.lista-envios { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.lista-envios li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .6rem .2rem; border-bottom: 1px solid var(--border); }
+.lista-envios p { margin: .2rem 0 0; }
+.selo-aprovada { background: color-mix(in srgb, var(--secondary) 22%, var(--surface)); }
+.selo-rejeitada { background: color-mix(in srgb, var(--primary) 18%, var(--surface)); }
