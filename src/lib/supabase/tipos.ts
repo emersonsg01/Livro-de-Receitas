@@ -221,7 +221,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "eh_admin":
+            "buscar_receitas":
+{ Args: { "categoria_f"?: Database["public"]['Enums']["categoria_receita"],"contar_basicos"?: boolean,"continente_f"?: number,"deslocamento"?: number,"dificuldade_f"?: Database["public"]['Enums']["dificuldade_receita"],"ing"?: (number)[],"limite"?: number,"max_faltando"?: number,"pais_f"?: string,"tempo_max"?: number,"termo"?: string,"tipo_f"?: Database["public"]['Enums']["tipo_receita"] }; Returns: {
+              "categoria": Database["public"]['Enums']["categoria_receita"],"dificuldade": Database["public"]['Enums']["dificuldade_receita"],"faltando": (string)[],"id": number,"imagem": string,"pais_codigo": string,"pais_nome": string,"porcentagem": number,"prato_nome": string,"slug": string,"tempo_total": number,"tenho": number,"tipo": Database["public"]['Enums']["tipo_receita"],"titulo": string,"total": number,"total_resultados": number
+            }[]
+                           },
+"eh_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "eh_moderador":
@@ -241,6 +246,11 @@ isOneToOne: false
                            },
 "perfil_completo":
 { Args: { "p": Omit<Database["public"]['Tables']["profiles"]['Row'], Database["public"]['Tables']["profiles"]['ComputedFields']> }; Returns: boolean
+                           },
+"sugerir_ingredientes":
+{ Args: { "limite"?: number,"q": string }; Returns: {
+              "casou": string,"id": number,"nome": string
+            }[]
                            },
 "tem_idade_minima":
 { Args: { "hoje"?: string,"nasc": string }; Returns: boolean
