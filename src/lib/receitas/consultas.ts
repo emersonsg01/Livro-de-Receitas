@@ -5,6 +5,7 @@ import type { Categoria, Dificuldade, TipoReceita } from "@/lib/receitas/tipos";
 import type { Filtros } from "@/lib/receitas/filtros";
 import { POR_PAGINA, maxFaltando } from "@/lib/receitas/filtros";
 import type { ResumoReceita } from "@/lib/receitas/tipos";
+import { urlPublica } from "@/lib/imagens/urls";
 
 export type IngredienteDaReceita = {
   id: number; nome: string; quantidade: number | null; unidade: string | null;
@@ -21,7 +22,7 @@ export type ReceitaCompleta = {
   regiao: { nome: string } | null;
   prato: { id: number; nome: string; slug: string } | null;
   ingredientes: IngredienteDaReceita[];
-  fotos: { id: number; imagem: string; legenda: string | null }[];
+  fotos: { id: number; url: string; legenda: string | null }[];
 };
 
 /** Receita pelo slug, respeitando a RLS (pendente só para autor/moderação). Null se não existir/visível. */
@@ -48,7 +49,9 @@ export const receitaPorSlug = cache(async (slug: string): Promise<ReceitaComplet
       id: x.ingrediente!.id, nome: x.ingrediente!.nome, quantidade: x.quantidade, unidade: x.unidade,
       observacao: x.observacao, opcional: x.opcional,
     })),
-    fotos: (data.fotos_pratos ?? []).filter((f) => f.status === "aprovada").map(({ id, imagem, legenda }) => ({ id, imagem, legenda })),
+    fotos: (data.fotos_pratos ?? [])
+      .filter((f) => f.status === "aprovada" && urlPublica(f.imagem))
+      .map(({ id, imagem, legenda }) => ({ id, url: urlPublica(imagem)!, legenda })),
   } as ReceitaCompleta;
 });
 
@@ -202,4 +205,28 @@ export const pratosParaSelect = cache(async (): Promise<{ id: number; nome: stri
   const supabase = await criarClienteServidor();
   const { data } = await supabase.from("pratos").select("id, nome").eq("status", "aprovada").order("nome");
   return data ?? [];
+});
+
+/** Fotos pendentes do próprio usuário nesta receita, com URL assinada (10 min) do bucket privado. */
+export async function minhasFotosPendentes(receitaId: number, uid: string): Promise<{ id: number; url: string; legenda: string | null }[]> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("fotos_pratos").select("id, imagem, legenda")
+    .eq("receita_id", receitaId).eq("usuario_id", uid).eq("status", "pendente").order("id");
+  const fotos = (data ?? []).filter((f) => f.imagem.startsWith("envios/"));
+  if (!fotos.length) return [];
+  const { data: assinadas } = await supabase.storage.from("envios")
+    .createSignedUrls(fotos.map((f) => f.imagem.slice("envios/".length)), 600);
+  return fotos.flatMap((f, i) => (assinadas?.[i]?.signedUrl ? [{ id: f.id, url: assinadas[i].signedUrl, legenda: f.legenda }] : []));
+}
+
+/** Fotos aprovadas mais recentes (início). */
+export const fotosRecentes = cache(async (limite = 8) => {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("fotos_pratos")
+    .select("id, imagem, legenda, receita:receitas(slug, titulo)")
+    .eq("status", "aprovada").order("criado_em", { ascending: false }).limit(limite);
+  return (data ?? []).flatMap((f) => {
+    const url = urlPublica(f.imagem);
+    return url && f.receita ? [{ id: f.id, url, legenda: f.legenda, slug: f.receita.slug, titulo: f.receita.titulo }] : [];
+  });
 });

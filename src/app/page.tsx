@@ -3,10 +3,10 @@ import { AtivarRevela } from "@/components/AtivarRevela";
 import { CartaoPrato } from "@/components/receitas/CartaoPrato";
 import { CartaoReceita } from "@/components/receitas/CartaoReceita";
 import { SeletorIngredientes } from "@/components/receitas/SeletorIngredientes";
-import { listarPratos, numerosDoAcervo, receitasRecentes } from "@/lib/receitas/consultas";
+import { fotosRecentes, listarPratos, numerosDoAcervo, receitasRecentes } from "@/lib/receitas/consultas";
 
 export default async function Inicio() {
-  const [numeros, pratos, recentes] = await Promise.all([numerosDoAcervo(), listarPratos(), receitasRecentes(8)]);
+  const [numeros, pratos, recentes, fotos] = await Promise.all([numerosDoAcervo(), listarPratos(), receitasRecentes(8), fotosRecentes(8)]);
   const n = (v: number) => v.toLocaleString("pt-BR");
 
   return (
@@ -53,7 +53,15 @@ export default async function Inicio() {
         <div className="secao-tit" data-revela>
           <div><h2 id="tit-fotos">Fotos de quem fez</h2><span className="onda" /></div>
         </div>
-        <p className="meta">As fotos de quem cozinhou aparecem aqui.</p>
+        {fotos.length ? (
+          <div className="galeria">
+            {fotos.map((f) => (
+              <Link key={f.id} href={`/receitas/${f.slug}`} className="g">
+                <img src={f.url} alt={f.legenda ? `${f.legenda} — ${f.titulo}` : `Foto de ${f.titulo}`} loading="lazy" />
+              </Link>
+            ))}
+          </div>
+        ) : <p className="meta">As fotos de quem cozinhou aparecem aqui.</p>}
       </section>
       <AtivarRevela />
     </>

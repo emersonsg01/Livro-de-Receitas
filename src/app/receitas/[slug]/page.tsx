@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { edicaoPendente, receitaPorSlug, usuarioAtualId } from "@/lib/receitas/consultas";
+import { edicaoPendente, minhasFotosPendentes, receitaPorSlug, usuarioAtualId } from "@/lib/receitas/consultas";
+import { EnviarFoto } from "@/components/receitas/EnviarFoto";
+import { GaleriaFotos } from "@/components/receitas/GaleriaFotos";
 import { EMOJI_CATEGORIA, ROTULO_CATEGORIA, ROTULO_DIFICULDADE, ROTULO_TIPO, formatarTempo, fundoDe } from "@/lib/receitas/tipos";
 
 export async function generateMetadata({ params }: PageProps<"/receitas/[slug]">): Promise<Metadata> {
@@ -20,6 +22,7 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
   const uid = await usuarioAtualId();
   const ehAutor = !!uid && r.autor_id === uid && r.status === "aprovada";
   const temEdicao = ehAutor && (await edicaoPendente(r.id));
+  const pendentes = uid && r.status === "aprovada" ? await minhasFotosPendentes(r.id, uid) : [];
   const total = (r.tempo_preparo_min ?? 0) + (r.tempo_cozimento_min ?? 0);
   const origem = [r.pais?.nome, r.regiao?.nome].filter(Boolean).join(" · ");
 
@@ -46,10 +49,7 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
             <div><b>{r.dificuldade ? ROTULO_DIFICULDADE[r.dificuldade] : "—"}</b>dificuldade</div>
             <div><b>{ROTULO_TIPO[r.tipo]}</b>{ROTULO_CATEGORIA[r.categoria].toLowerCase()}</div>
           </div>
-          <div style={{ display: "flex", gap: ".6rem", flexWrap: "wrap", alignItems: "center" }}>
-            <button className="btn btn-primario" disabled aria-describedby="fotos-em-breve">📸 Eu fiz! Enviar foto</button>
-            <span id="fotos-em-breve" className="meta">Envio de fotos em breve</span>
-          </div>
+          {r.status === "aprovada" && <EnviarFoto receitaId={r.id} slug={r.slug} uid={uid} />}
           {ehAutor && !temEdicao && (
             <p style={{ marginTop: "1rem" }}><Link className="link" href={`/receitas/${r.slug}/editar`}>Editar receita</Link></p>
           )}
@@ -83,14 +83,7 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
             ))}
           </ol>
           {r.dicas && (<><h2 style={{ margin: "1.6rem 0 .6rem" }}>Dicas</h2><p>{r.dicas}</p></>)}
-          <h2 style={{ margin: "2rem 0 .8rem" }}>Fotos de quem fez</h2>
-          {r.fotos.length ? (
-            <div className="galeria">
-              {r.fotos.map((f) => (
-                <figure key={f.id} className="g"><img src={f.imagem} alt={f.legenda ?? `Foto de ${r.titulo}`} /></figure>
-              ))}
-            </div>
-          ) : <p className="meta">Ainda não há fotos. Seja o primeiro!</p>}
+          <GaleriaFotos titulo={r.titulo} aprovadas={r.fotos} pendentes={pendentes} />
         </div>
       </div>
     </article>
