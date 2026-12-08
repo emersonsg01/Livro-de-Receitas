@@ -41,7 +41,7 @@ export default function Privacidade() {
       <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, e revogar consentimentos. Você mesmo pode excluir a conta em <Link className="link" href="/perfil/excluir">Perfil › Excluir minha conta</Link>. Para qualquer outro pedido, escreva para o contato abaixo e responderemos em até 15 dias.</p>
 
       <h2>6. Exclusão de dados (login pela Meta/Facebook)</h2>
-      <p>Se você entrou pelo Facebook e quer apagar seus dados, use a opção de excluir conta no perfil ou envie um e-mail para o contato abaixo com o assunto “Exclusão de dados”.</p>
+      <p>Se você entrou pelo Facebook e quer apagar seus dados, use a opção de excluir conta no perfil, remova o app nas configurações do Facebook pedindo a exclusão (recebemos o pedido e apagamos a conta automaticamente) ou envie um e-mail para o contato abaixo com o assunto “Exclusão de dados”. As instruções e o status do pedido ficam em <Link className="link" href="/exclusao-de-dados">Exclusão de dados</Link>.</p>
 
       <h2>7. Crianças e adolescentes</h2>
       <p>Não é permitido criar conta com menos de 13 anos. Se identificarmos uma conta nessa situação, ela será removida.</p>

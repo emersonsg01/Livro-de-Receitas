@@ -5,10 +5,10 @@ export type EstadoUsuario =
   | { logado: true; perfilCompleto: boolean; precisaTrocarSenha: boolean; papel: Papel };
 
 /** Rotas que visitantes podem abrir (prefixos de segmento). */
-export const ROTAS_PUBLICAS = ["/", "/entrar", "/cadastro", "/auth", "/termos", "/privacidade", "/receitas", "/pratos", "/explorar", "/api/locais", "/api/ingredientes"];
+export const ROTAS_PUBLICAS = ["/", "/entrar", "/cadastro", "/auth", "/termos", "/privacidade", "/receitas", "/pratos", "/explorar", "/exclusao-de-dados", "/api/locais", "/api/ingredientes", "/api/meta/exclusao-de-dados"];
 
 /** Rotas que continuam abertas mesmo com portões pendentes (perfil/senha). Excluir a conta é um direito: não espera o perfil. */
-const ROTAS_SEMPRE_LIVRES = ["/termos", "/privacidade", "/auth", "/perfil/excluir", "/api/locais", "/api/ingredientes"];
+const ROTAS_SEMPRE_LIVRES = ["/termos", "/privacidade", "/auth", "/perfil/excluir", "/exclusao-de-dados", "/api/meta/exclusao-de-dados", "/api/locais", "/api/ingredientes"];
 
 function casa(caminho: string, prefixo: string): boolean {
   if (prefixo === "/") return caminho === "/";

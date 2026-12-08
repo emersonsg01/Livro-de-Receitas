@@ -159,6 +159,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pedidos_exclusao": {
+                  Row: {
+                    "codigo": string,"criado_em": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "codigo": string,"criado_em"?: string,"status": string
+                  }
+                  Update: {
+                    "codigo"?: string,"criado_em"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"pratos": {
                   Row: {
                     "criado_em": string,"descricao": string | null,"id": number,"imagem_capa": string | null,"nome": string,"slug": string,"status": Database["public"]['Enums']["status_conteudo"]
@@ -401,6 +415,9 @@ isOneToOne: false
                            },
 "tem_sugestao":
 { Args: { "rid": number }; Returns: boolean
+                           },
+"usuario_por_identidade":
+{ Args: { "id_externo": string,"provedor": string }; Returns: string
                            }
           }
           Enums: {

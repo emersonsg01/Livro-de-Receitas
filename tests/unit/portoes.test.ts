@@ -32,3 +32,7 @@ test("excluir a conta não depende de completar o perfil", () =>
   expect(destinoPortao({ ...ok, perfilCompleto: false }, "/perfil/excluir")).toBeNull());
 test("visitante em /perfil/excluir vai para entrar", () =>
   expect(destinoPortao({ logado: false }, "/perfil/excluir")).toBe("/entrar?volta=%2Fperfil%2Fexcluir"));
+test("visitante abre a página e o callback de exclusão de dados da Meta", () => {
+  expect(destinoPortao({ logado: false }, "/exclusao-de-dados")).toBeNull();
+  expect(destinoPortao({ logado: false }, "/api/meta/exclusao-de-dados")).toBeNull();
+});

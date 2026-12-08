@@ -13,7 +13,7 @@ test.beforeAll(async () => {
 });
 const url = (c: string) => c.replace("__FRANGO__", String(frango)).replace("__PENDENTE__", String(pendente));
 // Páginas que exigem login (como moderador): formulário, perfil e painel.
-const PAGINAS_LOGADO = ["/adicionar", "/perfil", "/admin", "/admin/receitas", "/admin/receitas/__PENDENTE__", "/admin/ingredientes", "/admin/usuarios", "/admin/importacoes"];
+const PAGINAS_LOGADO = ["/adicionar", "/perfil", "/perfil/excluir", "/admin", "/admin/receitas", "/admin/receitas/__PENDENTE__", "/admin/ingredientes", "/admin/usuarios", "/admin/importacoes"];
 
 /** Lê uma foto pela câmera (IA_SIMULADA no servidor de testes): o formulário fica preenchido, com avisos e destaques. */
 async function preencherPelaCamera(page: Page) {
@@ -24,7 +24,7 @@ async function preencherPelaCamera(page: Page) {
 
 const TEMAS = ["terracota", "ervas", "especiarias"] as const;
 const APARENCIAS = ["claro", "escuro"] as const;
-const PAGINAS = ["/", "/entrar", "/cadastro", "/explorar?ing=__FRANGO__", "/receitas/galinhada", "/pratos/arroz-com-frango-pelo-mundo"];
+const PAGINAS = ["/", "/entrar", "/cadastro", "/explorar?ing=__FRANGO__", "/receitas/galinhada", "/pratos/arroz-com-frango-pelo-mundo", "/exclusao-de-dados?codigo=000000000000000000000000"];
 
 async function fixarTema(page: Page, tema: string, aparencia: string) {
   await page.addInitScript(([t, a]) => {

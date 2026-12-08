@@ -24,16 +24,20 @@ npm run dev                 # http://localhost:3000
 Os botões já aparecem, mas só funcionam com credenciais reais:
 
 1. **Google:** em [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crie um *ID do cliente OAuth* (Aplicativo da Web) com o URI de redirecionamento `http://127.0.0.1:54321/auth/v1/callback` (local) e o do seu projeto Supabase em produção.
-2. **Facebook (Meta):** em [Meta for Developers](https://developers.facebook.com/) crie um app com *Login do Facebook*, use o mesmo URI de redirecionamento e informe as URLs públicas de `/privacidade` e de exclusão de dados.
-3. Coloque os valores no arquivo `.env` da raiz (`SUPABASE_AUTH_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_GOOGLE_SECRET`, `SUPABASE_AUTH_FACEBOOK_CLIENT_ID`, `SUPABASE_AUTH_FACEBOOK_SECRET`) e reinicie com `npx supabase stop` seguido de `npx supabase start`.
+2. **Facebook (Meta):** em [Meta for Developers](https://developers.facebook.com/) crie um app com *Login do Facebook*, use o mesmo URI de redirecionamento e informe a URL de `/privacidade`. Em **Configurações › Avançado › Exclusão de dados**, escolha *URL de retorno de chamada de solicitação de exclusão de dados* e informe `https://<seu-site>/api/meta/exclusao-de-dados` (a página de status para o usuário é `/exclusao-de-dados`).
+3. Coloque os valores no arquivo `.env` da raiz (`SUPABASE_AUTH_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_GOOGLE_SECRET`, `SUPABASE_AUTH_FACEBOOK_CLIENT_ID`, `SUPABASE_AUTH_FACEBOOK_SECRET`) e reinicie com `npx supabase stop` seguido de `npx supabase start`. No `.env.local` do app, defina `META_APP_SECRET` com a chave secreta do app da Meta: é ela que valida o pedido de exclusão (sem ela o callback responde 503).
 
 ## E-mails de confirmação e recuperação
 
 Os links dos e-mails usam `token_hash` e são verificados em `/auth/confirm`, então funcionam em qualquer navegador ou aparelho. No ambiente local os modelos ficam em `supabase/templates/` (já configurados em `supabase/config.jsonc`). No Supabase em nuvem, copie o conteúdo de `confirmacao.html` e `recuperacao.html` para **Authentication → Email Templates** ("Confirm signup" e "Reset password").
 
+## Excluir conta
+
+Qualquer pessoa logada exclui a própria conta em **Perfil › Excluir minha conta** (`/perfil/excluir`, digitando EXCLUIR). Saem o cadastro, as fotos de pratos (e os arquivos), as receitas ainda não aprovadas e o acesso; as receitas já aprovadas continuam no ar como de “autor removido”. A conta do administrador não pode ser excluída por aí. Quem entrou pelo Facebook também pode pedir pela Meta (callback acima).
+
 ## Textos legais
 
-`/termos` e `/privacidade` têm um texto inicial em linguagem simples. **Revise antes de publicar**, de preferência com um advogado.
+`/termos`, `/privacidade` e `/exclusao-de-dados` têm um texto inicial em linguagem simples. **Revise antes de publicar**, de preferência com um advogado.
 
 ## Moderação
 
@@ -125,6 +129,8 @@ npm test               # unitários (Vitest)
 npx supabase test db   # banco e regras de acesso (pgTAP)
 npm run test:e2e       # ponta a ponta (Playwright)
 ```
+
+O Playwright sobe o `npm run dev` com `IA_SIMULADA=1` e `META_APP_SECRET=e2e-meta-segredo`. Se já houver um servidor de desenvolvimento aberto na porta 3000, ele é reaproveitado: abra-o com essas duas variáveis ou feche-o antes.
 
 ## Autoria
 
