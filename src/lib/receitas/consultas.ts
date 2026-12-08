@@ -18,6 +18,8 @@ export type ReceitaCompleta = {
   tempo_preparo_min: number | null; tempo_cozimento_min: number | null; dificuldade: Dificuldade | null;
   passos: string[]; dicas: string | null; imagem: string | null; status: "pendente" | "aprovada" | "rejeitada";
   fonte: string | null; autor_id: string | null; revisao_de: number | null;
+  campos_incertos: string[]; imagem_original: string | null; lote_id: number | null; origem: "livro" | "camera" | "usuario";
+  motivo_rejeicao: string | null; criado_em: string;
   pais: { codigo: string; nome: string } | null;
   regiao: { nome: string } | null;
   prato: { id: number; nome: string; slug: string } | null;
@@ -25,19 +27,17 @@ export type ReceitaCompleta = {
   fotos: { id: number; url: string; legenda: string | null }[];
 };
 
-/** Receita pelo slug, respeitando a RLS (pendente só para autor/moderação). Null se não existir/visível. */
-export const receitaPorSlug = cache(async (slug: string): Promise<ReceitaCompleta | null> => {
-  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
-  const supabase = await criarClienteServidor();
-  const { data } = await supabase
-    .from("receitas")
-    .select(`id, slug, titulo, nome_original, descricao, tipo, categoria, porcoes, tempo_preparo_min, tempo_cozimento_min,
-      dificuldade, passos, dicas, imagem, status, fonte, autor_id, revisao_de,
+const SELECT_RECEITA = `id, slug, titulo, nome_original, descricao, tipo, categoria, porcoes, tempo_preparo_min, tempo_cozimento_min,
+      dificuldade, passos, dicas, imagem, status, fonte, autor_id, revisao_de, campos_incertos, imagem_original, lote_id, origem,
+      motivo_rejeicao, criado_em,
       pais:paises(codigo, nome), regiao:regioes(nome), prato:pratos(id, nome, slug),
       receita_ingredientes(ordem, quantidade, unidade, observacao, opcional, ingrediente:ingredientes(id, nome)),
-      fotos_pratos(id, imagem, legenda, status)`)
-    .eq("slug", slug)
-    .maybeSingle();
+      fotos_pratos(id, imagem, legenda, status)`;
+
+/** Receita por slug ou id, respeitando a RLS (pendente só para autor/moderação). Null se não existir/visível. */
+async function carregarReceita(campo: "slug" | "id", valor: string | number): Promise<ReceitaCompleta | null> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("receitas").select(SELECT_RECEITA).eq(campo, valor).maybeSingle();
   if (!data) return null;
   const ri = [...(data.receita_ingredientes ?? [])].sort((a, b) => a.ordem - b.ordem);
   return {
@@ -53,7 +53,13 @@ export const receitaPorSlug = cache(async (slug: string): Promise<ReceitaComplet
       .filter((f) => f.status === "aprovada" && urlPublica(f.imagem))
       .map(({ id, imagem, legenda }) => ({ id, url: urlPublica(imagem)!, legenda })),
   } as ReceitaCompleta;
-});
+}
+
+export const receitaPorSlug = cache(async (slug: string): Promise<ReceitaCompleta | null> =>
+  /^[a-z0-9-]{1,120}$/.test(slug) ? carregarReceita("slug", slug) : null);
+
+export const receitaPorId = cache(async (id: number): Promise<ReceitaCompleta | null> =>
+  Number.isInteger(id) && id > 0 ? carregarReceita("id", id) : null);
 
 
 /** Executa buscar_receitas com os filtros já validados. */
