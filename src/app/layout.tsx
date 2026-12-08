@@ -19,9 +19,14 @@ export const metadata: Metadata = {
   description: "Receitas do mundo todo, e as versões do mesmo prato pelo planeta.",
   authors: [{ name: "Tesseract Studio / Emerson de Souza Gonçalves", url: "https://portifolio-henna-omega.vercel.app/" }],
   other: { author: "Tesseract Studio / Emerson de Souza Gonçalves" },
+  appleWebApp: { capable: true, title: "Receitas", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+// Cor da barra do navegador/app instalado: --primary do tema Terracota (claro) e --bg do escuro.
+export const viewport: Viewport = {
+  width: "device-width", initialScale: 1,
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#A84B29" }, { media: "(prefers-color-scheme: dark)", color: "#17120F" }],
+};
 
 function iniciais(nome?: string | null, sobrenome?: string | null, email?: string | null) {
   const n = (nome?.trim()[0] ?? email?.[0] ?? "?") + (sobrenome?.trim()[0] ?? "");

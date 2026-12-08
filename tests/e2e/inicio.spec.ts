@@ -24,3 +24,22 @@ test("início mostra pratos pelo mundo, números e receitas recentes", async ({ 
   expect(Number((numero ?? "0").replace(/\D/g, ""))).toBeGreaterThanOrEqual(20);
   await expect(page.getByRole("region", { name: "Receitas recentes" }).getByRole("link").first()).toBeVisible();
 });
+
+test("app instalável: manifesto, ícones e cor do tema", async ({ page, request }) => {
+  const r = await request.get("/manifest.webmanifest");
+  expect(r.status()).toBe(200);
+  const m = await r.json();
+  expect(m).toMatchObject({ name: "Livro de Receitas", display: "standalone", start_url: "/" });
+  const tamanhos = m.icons.map((i: { sizes: string }) => i.sizes);
+  expect(tamanhos).toEqual(expect.arrayContaining(["192x192", "512x512"]));
+  expect(m.icons.some((i: { purpose?: string }) => i.purpose === "maskable")).toBe(true);
+  for (const i of m.icons as { src: string }[]) {
+    const img = await request.get(i.src);
+    expect(img.status(), i.src).toBe(200);
+    expect(img.headers()["content-type"]).toBe("image/png");
+  }
+  await page.goto("/");
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", /^#/);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
