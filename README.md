@@ -23,17 +23,13 @@ npm run dev                 # http://localhost:3000
 
 Os botões já aparecem, mas só funcionam com credenciais reais:
 
-1. **Google:** em [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crie um *ID do cliente OAuth* (Aplicativo da Web) com o URI de redirecionamento  (local) e o do seu projeto Supabase em produção.
-2. **Facebook (Meta):** em [Meta for Developers](https://developers.facebook.com/) crie um app com *Login do Facebook*, use o mesmo URI de redirecionamento e informe as URLs públicas de  e de exclusão de dados.
-3. Coloque os valores no arquivo  da raiz (, , , ) e reinicie com {"project_id_filter":"Livro-de-Receitas","backup":true,"message":"Stopped supabase local development setup."}
-{"_tag":"Error","error":{"code":"UnknownSubcommand","message":"Unknown subcommand "start\" for "supabase"
-
-  Did you mean this?
-    start"}}.
+1. **Google:** em [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crie um *ID do cliente OAuth* (Aplicativo da Web) com o URI de redirecionamento `http://127.0.0.1:54321/auth/v1/callback` (local) e o do seu projeto Supabase em produção.
+2. **Facebook (Meta):** em [Meta for Developers](https://developers.facebook.com/) crie um app com *Login do Facebook*, use o mesmo URI de redirecionamento e informe as URLs públicas de `/privacidade` e de exclusão de dados.
+3. Coloque os valores no arquivo `.env` da raiz (`SUPABASE_AUTH_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_GOOGLE_SECRET`, `SUPABASE_AUTH_FACEBOOK_CLIENT_ID`, `SUPABASE_AUTH_FACEBOOK_SECRET`) e reinicie com `npx supabase stop` seguido de `npx supabase start`.
 
 ## Textos legais
 
- e  têm um texto inicial em linguagem simples. **Revise antes de publicar**, de preferência com um advogado.
+`/termos` e `/privacidade` têm um texto inicial em linguagem simples. **Revise antes de publicar**, de preferência com um advogado.
 
 ## Testes
 
