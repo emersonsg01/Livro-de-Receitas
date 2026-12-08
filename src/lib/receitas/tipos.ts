@@ -12,10 +12,6 @@ export const ROTULO_CATEGORIA: Record<Categoria, string> = {
   entrada: "Entrada", prato_principal: "Prato principal", acompanhamento: "Acompanhamento", sobremesa: "Sobremesa",
   bebida: "Bebida", pao: "Pão", molho: "Molho", lanche: "Lanche", sopa: "Sopa",
 };
-export const EMOJI_CATEGORIA: Record<Categoria, string> = {
-  entrada: "🥗", prato_principal: "🍲", acompanhamento: "🥔", sobremesa: "🍮",
-  bebida: "🍹", pao: "🥖", molho: "🥫", lanche: "🥪", sopa: "🥣",
-};
 export const ROTULO_DIFICULDADE: Record<Dificuldade, string> = { facil: "Fácil", media: "Média", dificil: "Difícil" };
 export const ROTULO_TIPO: Record<TipoReceita, string> = { doce: "Doce", salgado: "Salgado" };
 export const EMOJI_CONTINENTE: Record<string, string> = {

@@ -1,10 +1,11 @@
+import { IlustracaoCategoria } from "@/components/receitas/IlustracaoCategoria";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { edicaoPendente, minhasFotosPendentes, receitaPorSlug, usuarioAtualId } from "@/lib/receitas/consultas";
 import { EnviarFoto } from "@/components/receitas/EnviarFoto";
 import { GaleriaFotos } from "@/components/receitas/GaleriaFotos";
-import { EMOJI_CATEGORIA, ROTULO_CATEGORIA, ROTULO_DIFICULDADE, ROTULO_TIPO, formatarTempo, fundoDe } from "@/lib/receitas/tipos";
+import { ROTULO_CATEGORIA, ROTULO_DIFICULDADE, ROTULO_TIPO, formatarTempo, fundoDe } from "@/lib/receitas/tipos";
 
 export async function generateMetadata({ params }: PageProps<"/receitas/[slug]">): Promise<Metadata> {
   const r = await receitaPorSlug((await params).slug);
@@ -30,7 +31,7 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
     <article>
       <div className="receita-topo">
         <div className={`receita-foto ${fundoDe(r.slug)}`}>
-          {r.imagem ? <img src={r.imagem} alt={`Foto de ${r.titulo}`} /> : <span aria-hidden="true">{EMOJI_CATEGORIA[r.categoria]}</span>}
+          {r.imagem ? <img src={r.imagem} alt={`Foto de ${r.titulo}`} /> : <span><IlustracaoCategoria categoria={r.categoria} titulo={r.titulo} /></span>}
         </div>
         <div>
           <p className="trilha">

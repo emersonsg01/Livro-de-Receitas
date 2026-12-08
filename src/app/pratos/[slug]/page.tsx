@@ -1,10 +1,11 @@
+import { IlustracaoCategoria } from "@/components/receitas/IlustracaoCategoria";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapaPrato, coordenadasDoPais } from "@/components/receitas/MapaPrato";
 import { pratoPorSlug } from "@/lib/receitas/consultas";
 import { pinosDoPrato } from "@/lib/receitas/mapa";
-import { EMOJI_CATEGORIA, EMOJI_CONTINENTE, ROTULO_TIPO, formatarTempo, fundoDe } from "@/lib/receitas/tipos";
+import { EMOJI_CONTINENTE, ROTULO_TIPO, formatarTempo, fundoDe } from "@/lib/receitas/tipos";
 
 export async function generateMetadata({ params }: PageProps<"/pratos/[slug]">): Promise<Metadata> {
   const p = await pratoPorSlug((await params).slug);
@@ -44,7 +45,7 @@ export default async function PaginaPrato({ params }: PageProps<"/pratos/[slug]"
           <div className="variacoes">
             {variacoes.map((v) => (
               <Link key={v.slug} href={`/receitas/${v.slug}`} className="card var linho">
-                <div className={`mini ${fundoDe(v.slug)}`}><span aria-hidden="true">{EMOJI_CATEGORIA[v.categoria]}</span></div>
+                <div className={`mini ${fundoDe(v.slug)}`}><span aria-hidden="true"><IlustracaoCategoria categoria={v.categoria} /></span></div>
                 <div>
                   <h3>{v.titulo}</h3>
                   <p className="meta">{[v.pais?.nome, v.regiao, formatarTempo(v.tempo_total)].filter((x) => x && x !== "—").join(" · ")}</p>

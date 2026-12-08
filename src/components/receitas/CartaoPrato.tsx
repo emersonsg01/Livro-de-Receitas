@@ -1,11 +1,12 @@
+import { IlustracaoCategoria } from "@/components/receitas/IlustracaoCategoria";
 import Link from "next/link";
 import type { ResumoPrato } from "@/lib/receitas/consultas";
-import { EMOJI_CATEGORIA, fundoDe } from "@/lib/receitas/tipos";
+import { fundoDe } from "@/lib/receitas/tipos";
 
 export function CartaoPrato({ p }: { p: ResumoPrato }) {
   return (
     <Link href={`/pratos/${p.slug}`} className="card linho">
-      <div className={`foto ${fundoDe(p.slug)}`}><span aria-hidden="true">{p.categoria ? EMOJI_CATEGORIA[p.categoria] : "🍽️"}</span></div>
+      <div className={`foto ${fundoDe(p.slug)}`}><span aria-hidden="true"><IlustracaoCategoria categoria={p.categoria ?? "prato_principal"} /></span></div>
       <div className="corpo">
         <span className="etiqueta">{p.variacoes === 1 ? "1 variação" : `${p.variacoes} variações`}</span>
         <h3>{p.nome}</h3>

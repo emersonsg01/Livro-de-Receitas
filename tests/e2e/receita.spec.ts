@@ -31,3 +31,11 @@ test("moderador vê a receita pendente com aviso", async ({ page }) => {
   await page.goto("/receitas/receita-pendente-exemplo");
   await expect(page.getByText("Aguardando revisão", { exact: true })).toBeVisible();
 });
+
+test("receita sem foto mostra a ilustração da categoria, não emoji", async ({ page }) => {
+  await page.goto("/receitas/galinhada");
+  await expect(page.getByRole("img", { name: "Ilustração de prato principal: Galinhada" })).toBeVisible();
+  await expect(page.locator(".receita-foto")).not.toContainText("🍲");
+  await page.goto("/explorar");
+  await expect(page.locator(".card .foto svg.ilustracao").first()).toBeVisible();
+});

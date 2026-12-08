@@ -1,5 +1,6 @@
+import { IlustracaoCategoria } from "@/components/receitas/IlustracaoCategoria";
 import Link from "next/link";
-import { EMOJI_CATEGORIA, ROTULO_TIPO, formatarTempo, fundoDe, type ResumoReceita } from "@/lib/receitas/tipos";
+import { ROTULO_TIPO, formatarTempo, fundoDe, type ResumoReceita } from "@/lib/receitas/tipos";
 
 /** Cartão de receita para grades (busca, início). */
 export function CartaoReceita({ r, mostrarFaltando = false }: { r: ResumoReceita; mostrarFaltando?: boolean }) {
@@ -7,7 +8,7 @@ export function CartaoReceita({ r, mostrarFaltando = false }: { r: ResumoReceita
   return (
     <Link href={`/receitas/${r.slug}`} className="card linho">
       <div className={`foto ${fundoDe(r.slug)}`}>
-        {r.imagem ? <img src={r.imagem} alt="" /> : <span aria-hidden="true">{EMOJI_CATEGORIA[r.categoria]}</span>}
+        {r.imagem ? <img src={r.imagem} alt="" /> : <span aria-hidden="true"><IlustracaoCategoria categoria={r.categoria} /></span>}
       </div>
       <div className="corpo">
         <span className="etiqueta">{ROTULO_TIPO[r.tipo].toLowerCase()}</span>
