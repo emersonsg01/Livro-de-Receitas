@@ -5,7 +5,7 @@ import { EMOJI_CATEGORIA, ROTULO_TIPO, formatarTempo, fundoDe, type ResumoReceit
 export function CartaoReceita({ r, mostrarFaltando = false }: { r: ResumoReceita; mostrarFaltando?: boolean }) {
   const meta = [r.pais_nome, formatarTempo(r.tempo_total)].filter((x) => x && x !== "—").join(" · ");
   return (
-    <Link href={`/receitas/${r.slug}`} className="card linho" aria-label={r.titulo}>
+    <Link href={`/receitas/${r.slug}`} className="card linho">
       <div className={`foto ${fundoDe(r.slug)}`}>
         {r.imagem ? <img src={r.imagem} alt="" /> : <span aria-hidden="true">{EMOJI_CATEGORIA[r.categoria]}</span>}
       </div>

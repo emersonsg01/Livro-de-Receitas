@@ -73,3 +73,25 @@ test("filtros do painel funcionam sem JavaScript", async ({ browser }) => {
   await expect(page).toHaveURL(/tipo=doce/);
   await ctx.close();
 });
+
+test("'Qualquer' inclui receitas que pedem mais de 10 ingredientes além dos marcados", async ({ page }) => {
+  const cardamomo = await idIngrediente("cardamomo");
+  await page.goto(`/explorar?ing=${cardamomo}&faltando=10`);
+  await expect(resultados(page).getByRole("link", { name: /Biryani/ })).toBeVisible();
+});
+
+test("o cartão anuncia a porcentagem e o que falta para leitores de tela", async ({ page }) => {
+  const frango = await idIngrediente("frango");
+  await page.goto(`/explorar?ing=${frango}&faltando=10`);
+  await expect(resultados(page).getByRole("link", { name: /Galinhada.*Falta:/ })).toBeVisible();
+});
+
+test("depois de escolher um ingrediente, o foco continua no campo", async ({ page }) => {
+  await page.goto("/explorar");
+  const campo = page.getByRole("combobox", { name: "Ingredientes que você tem" });
+  await campo.fill("arroz");
+  await page.getByRole("option", { name: "arroz", exact: true }).click();
+  await expect(page).toHaveURL(/ing=\d+/);
+  await expect(page.getByRole("button", { name: "Remover arroz" })).toBeVisible();
+  await expect(campo).toBeFocused();
+});

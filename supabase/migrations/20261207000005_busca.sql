@@ -120,6 +120,19 @@ begin
 end;
 $$;
 
+-- Países que têm receita aprovada, para o filtro e o contador do início (agregado no banco).
+create function public.paises_com_receitas()
+returns table(codigo char(2), nome text)
+language sql stable
+set search_path = ''
+as $$
+  select p.codigo, p.nome from public.paises p
+  where exists (select 1 from public.receitas r
+    where r.pais_id = p.id and r.status = 'aprovada' and r.revisao_de is null)
+  order by p.nome
+$$;
+
+grant execute on function public.paises_com_receitas() to anon, authenticated;
 grant execute on function public.sugerir_ingredientes(text, int) to anon, authenticated;
 grant execute on function public.buscar_receitas(int[], int, boolean, text, public.tipo_receita, public.categoria_receita,
   smallint, char, int, public.dificuldade_receita, int, int) to anon, authenticated;

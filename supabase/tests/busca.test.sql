@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(19);
 
 -- Dados isolados para as regras de ingredientes
 insert into public.ingredientes (nome, basico) values ('t-frango', false), ('t-arroz', false), ('t-sal', true),
@@ -68,5 +68,14 @@ select ok(exists(select 1 from public.buscar_receitas(termo => 'galinhda') where
 select ok((select bool_and(pais_codigo = 'BR') from public.buscar_receitas(pais_f => 'BR')), 'filtro de país');
 select ok((select bool_and(tipo = 'doce') from public.buscar_receitas(tipo_f => 'doce')), 'filtro de tipo');
 
+-- Revisão final: países com receitas aprovadas vêm do banco (sem o teto de 1000 linhas do PostgREST)
+select is(
+  (select count(*) from public.paises_com_receitas())::int,
+  (select count(distinct pais_id) from public.receitas where status = 'aprovada' and revisao_de is null and pais_id is not null)::int,
+  'paises_com_receitas: um por país com receita aprovada');
+select ok(
+  not exists (select 1 from public.paises_com_receitas() pc join public.paises p on p.codigo = pc.codigo
+    where not exists (select 1 from public.receitas r where r.pais_id = p.id and r.status = 'aprovada')),
+  'paises_com_receitas: nenhum país só com pendentes');
 select * from finish();
 rollback;

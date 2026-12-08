@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerFiltros, paraQuery } from "@/lib/receitas/filtros";
+import { lerFiltros, maxFaltando, paraQuery } from "@/lib/receitas/filtros";
 
 describe("lerFiltros (Review Focus 3: valores inválidos são ignorados)", () => {
   it("ing: só inteiros positivos, sem repetição", () => expect(lerFiltros({ ing: "3,abc,3,-1,7" }).ing).toEqual([3, 7]));
@@ -35,4 +35,19 @@ describe("paraQuery", () => {
   });
   it("omite padrões", () => expect(paraQuery(lerFiltros({}))).toBe(""));
   it("muda a página", () => expect(new URLSearchParams(paraQuery({ ...lerFiltros({ termo: "arroz" }), pagina: 2 })).get("pagina")).toBe("2"));
+});
+
+describe("maxFaltando (revisão final: 'Qualquer' não tem teto)", () => {
+  it("sem ingredientes não limita", () => {
+    expect(maxFaltando(lerFiltros({}))).toBeUndefined();
+  });
+  it("padrão é 2 com ingredientes", () => {
+    expect(maxFaltando(lerFiltros({ ing: "1" }))).toBe(2);
+  });
+  it("'Qualquer' (faltando=10) vira sem limite", () => {
+    expect(maxFaltando(lerFiltros({ ing: "1", faltando: "10" }))).toBeNull();
+  });
+  it("valores explícitos abaixo do teto passam", () => {
+    expect(maxFaltando(lerFiltros({ ing: "1", faltando: "0" }))).toBe(0);
+  });
 });

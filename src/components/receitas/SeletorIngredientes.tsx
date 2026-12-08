@@ -22,6 +22,14 @@ export function SeletorIngredientes({
 }) {
   const id = useId();
   const [escolhidos, setEscolhidos] = useState<IngredienteEscolhido[]>(iniciais);
+  // Quando a URL muda por fora (ex.: "Limpar filtros"), acompanha sem remontar,
+  // para não perder o foco nem o que está sendo digitado.
+  const chaveIniciais = iniciais.map((e) => e.id).join(",");
+  const [chaveVista, setChaveVista] = useState(chaveIniciais);
+  if (chaveVista !== chaveIniciais) {
+    setChaveVista(chaveIniciais);
+    setEscolhidos(iniciais);
+  }
   const [texto, setTexto] = useState("");
   const [sugestoes, setSugestoes] = useState<Sugestao[]>([]);
   const [ativo, setAtivo] = useState(0);

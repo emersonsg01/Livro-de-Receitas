@@ -244,6 +244,11 @@ isOneToOne: false
 "marcar_senha_trocada":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"paises_com_receitas":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "codigo": string,"nome": string
+            }[]
+                           },
 "perfil_completo":
 { Args: { "p": Omit<Database["public"]['Tables']["profiles"]['Row'], Database["public"]['Tables']["profiles"]['ComputedFields']> }; Returns: boolean
                            },

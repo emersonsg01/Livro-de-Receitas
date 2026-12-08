@@ -53,6 +53,16 @@ export function lerFiltros(sp: Params): Filtros {
   };
 }
 
+/**
+ * Valor de `max_faltando` para buscar_receitas: sem ingredientes não se aplica (undefined);
+ * "Qualquer" (FALTANDO_TODAS) é sem limite (null); senão o escolhido ou o padrão.
+ */
+export function maxFaltando(f: Filtros): number | null | undefined {
+  if (!f.ing.length) return undefined;
+  const n = f.faltando ?? FALTANDO_PADRAO;
+  return n >= FALTANDO_TODAS ? null : n;
+}
+
 /** Monta a query string, omitindo os padrões. */
 export function paraQuery(f: Partial<Filtros>): string {
   const q = new URLSearchParams();

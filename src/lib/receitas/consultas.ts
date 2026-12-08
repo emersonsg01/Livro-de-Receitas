@@ -3,7 +3,7 @@ import { cache } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Categoria, Dificuldade, TipoReceita } from "@/lib/receitas/tipos";
 import type { Filtros } from "@/lib/receitas/filtros";
-import { FALTANDO_PADRAO, POR_PAGINA } from "@/lib/receitas/filtros";
+import { POR_PAGINA, maxFaltando } from "@/lib/receitas/filtros";
 import type { ResumoReceita } from "@/lib/receitas/tipos";
 
 export type IngredienteDaReceita = {
@@ -58,7 +58,7 @@ export async function buscar(f: Filtros): Promise<{ itens: ResumoReceita[]; tota
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.rpc("buscar_receitas", {
     ing: f.ing,
-    max_faltando: f.ing.length ? (f.faltando ?? FALTANDO_PADRAO) : undefined,
+    max_faltando: maxFaltando(f) ?? undefined,
     contar_basicos: f.basicos,
     termo: f.termo || undefined,
     tipo_f: f.tipo ?? undefined,
@@ -87,15 +87,13 @@ export async function ingredientesPorIds(ids: number[]): Promise<{ id: number; n
 /** Opções dos filtros: continentes e países que têm receitas aprovadas. */
 export const opcoesDeFiltro = cache(async () => {
   const supabase = await criarClienteServidor();
-  const [{ data: continentes }, { data: receitas }] = await Promise.all([
+  const [{ data: continentes }, { data: paises }] = await Promise.all([
     supabase.from("continentes").select("id, nome").order("nome"),
-    supabase.from("receitas").select("pais:paises(codigo, nome)").eq("status", "aprovada"),
+    supabase.rpc("paises_com_receitas"),
   ]);
-  const paises = new Map<string, string>();
-  for (const r of receitas ?? []) if (r.pais) paises.set(r.pais.codigo, r.pais.nome);
   return {
     continentes: (continentes ?? []).filter((c) => c.nome !== "Antártida"),
-    paises: [...paises].map(([codigo, nome]) => ({ codigo, nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt")),
+    paises: (paises ?? []).map((p) => ({ codigo: p.codigo, nome: p.nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt")),
   };
 });
 
@@ -155,13 +153,13 @@ export const numerosDoAcervo = cache(async () => {
   const supabase = await criarClienteServidor();
   const [r, paises, pratos, fotos] = await Promise.all([
     supabase.from("receitas").select("id", { count: "exact", head: true }).eq("status", "aprovada"),
-    supabase.from("receitas").select("pais_id").eq("status", "aprovada").not("pais_id", "is", null),
+    opcoesDeFiltro(),
     listarPratos(),
     supabase.from("fotos_pratos").select("id", { count: "exact", head: true }).eq("status", "aprovada"),
   ]);
   return {
     receitas: r.count ?? 0,
-    paises: new Set((paises.data ?? []).map((x) => x.pais_id)).size,
+    paises: paises.paises.length,
     pratos: pratos.length,
     fotos: fotos.count ?? 0,
   };

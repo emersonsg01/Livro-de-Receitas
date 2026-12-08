@@ -30,7 +30,7 @@ export function PainelFiltros({ f, escolhidos, opcoes }: { f: Filtros; escolhido
       onSubmit={(e) => { e.preventDefault(); navegar(); }}
       onChange={(e) => { if ((e.target as HTMLElement).id !== "filtro-termo" && !(e.target as HTMLElement).closest(".seletor-ing")) navegar(); }}>
       <h2>Tenho em casa</h2>
-      <SeletorIngredientes key={escolhidos.map((e) => e.id).join(",")} iniciais={escolhidos} aoMudar={() => setTimeout(navegar, 0)} />
+      <SeletorIngredientes iniciais={escolhidos} aoMudar={() => setTimeout(navegar, 0)} />
 
       <h2 id="rot-faltando">Mostrar</h2>
       <div className="seg" role="radiogroup" aria-labelledby="rot-faltando">
