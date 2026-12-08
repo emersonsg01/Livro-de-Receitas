@@ -7,11 +7,19 @@ export function mensagemPainel(sp: Record<string, string | string[] | undefined>
     juntadas: "Receitas juntadas.", salva: "Alterações salvas.",
     lote: `${Number.isFinite(n) ? n : 0} ${n === 1 ? "receita aprovada" : "receitas aprovadas"}.`,
     foto_aprovada: "Foto aprovada.", foto_recusada: "Foto recusada.",
+    ing_criado: "Ingrediente criado.", ing_salvo: "Ingrediente salvo.", ing_mesclado: "Ingredientes mesclados.",
+    usuario: "Usuário atualizado.",
   };
   const erro: Record<string, string> = {
     falhou: "Não foi possível concluir. Atualize a página e tente de novo.",
     juntar: "Só é possível juntar duas receitas pendentes diferentes.",
     prato: "Escolha um prato ou escreva o nome do prato novo (pelo menos 3 letras).",
+    motivo: "Escreva o motivo (pelo menos 3 letras).",
+    ing_dup: "Já existe um ingrediente com esse nome.",
+    ing_nome: "Escreva o nome do ingrediente (pelo menos 2 letras).",
+    ing_pai: "Família inválida: escolha um ingrediente existente que não seja ele mesmo nem um dos seus filhos.",
+    ing_mescla: "Não foi possível mesclar: escolha outro ingrediente existente que não seja filho deste.",
+    usuario: "Não foi possível atualizar o usuário.",
   };
   return { ok: ok[um(sp.ok)], erro: erro[um(sp.erro)] };
 }

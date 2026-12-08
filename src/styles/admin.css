@@ -37,3 +37,11 @@
 .acoes-revisao > .cartao, .acoes-revisao > form { border: 1px solid var(--border); border-radius: 16px; padding: 1rem; display: grid; gap: .5rem; align-content: start; }
 .acoes-revisao .entrada { margin: 0; }
 .form-recusa { display: grid; gap: .4rem; }
+.grade-fotos-mod { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+.grade-fotos-mod li { border: 1px solid var(--border); border-radius: 16px; padding: .8rem; display: grid; gap: .45rem; align-content: start; }
+.grade-fotos-mod img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+.grade-fotos-mod p { margin: 0; }
+.form-ingrediente { border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.2rem; display: grid; gap: .3rem; max-width: 560px; }
+.form-ingrediente .entrada { margin: 0; }
+.acoes-usuario { display: flex; gap: .4rem; flex-wrap: wrap; }
+.acoes-usuario .btn { padding: .35rem .7rem; font-size: 13px; }
