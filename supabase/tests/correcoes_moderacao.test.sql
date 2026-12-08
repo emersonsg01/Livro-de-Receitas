@@ -23,6 +23,7 @@ insert into t select 'pend', id from public.receitas where titulo = 'Pendente do
 insert into public.receitas (titulo, tipo, categoria, autor_id, status, revisao_de) values
   ('Vandalizada', 'salgado', 'prato_principal', '00000000-0000-0000-0000-0000000000c1', 'pendente', pg_temp.v('vitima'));
 insert into t select 'forjada', id from public.receitas where titulo = 'Vandalizada';
+insert into public.lotes (id, livro) values (88, 'teste-88');
 -- Lote 88: uma importada (livro), um envio de usuário e uma edição, todas sem incerteza.
 insert into public.receitas (titulo, tipo, categoria, autor_id, status, origem, lote_id, revisao_de) values
   ('Importada 88', 'doce', 'sobremesa', null, 'pendente', 'livro', 88, null),

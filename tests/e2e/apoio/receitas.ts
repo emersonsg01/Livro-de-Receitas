@@ -12,6 +12,8 @@ type Opcoes = {
 export async function criarReceita(op: Opcoes): Promise<{ id: number; slug: string; titulo: string }> {
   const admin = clienteAdmin();
   const titulo = op.titulo ?? `Receita e2e ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  // lote_id aponta para lotes (Fase 4): cria o lote do teste se ainda não existir.
+  if (op.lote != null) await admin.from("lotes").upsert({ id: op.lote, livro: FONTE_E2E });
   const { data: br } = await admin.from("paises").select("id").eq("codigo", "BR").single();
   const { data, error } = await admin.from("receitas").insert({
     titulo, tipo: "salgado", categoria: "prato_principal", autor_id: op.autorId, status: op.status ?? "aprovada",

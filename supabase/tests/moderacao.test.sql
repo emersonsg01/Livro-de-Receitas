@@ -80,6 +80,7 @@ select is((select r.titulo || '/' || (select count(*) from public.receita_ingred
   'edição aprovada substitui a original e some');
 reset role;
 
+insert into public.lotes (id, livro) values (77, 'teste-77');
 -- lote 77: sem incerteza, com incerteza e uma edição sem incerteza
 insert into public.receitas (titulo, tipo, categoria, autor_id, status, origem, lote_id, campos_incertos, revisao_de) values
   ('Lote certa', 'doce', 'sobremesa', null, 'pendente', 'livro', 77, '{}', null),

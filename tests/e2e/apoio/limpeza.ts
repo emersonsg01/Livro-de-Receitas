@@ -5,6 +5,7 @@ import { FONTE_E2E } from "./receitas";
 export default async function limpar() {
   const admin = clienteAdmin();
   await admin.from("receitas").delete().eq("fonte", FONTE_E2E);
+  await admin.from("lotes").delete().eq("livro", FONTE_E2E);
   await admin.from("receitas").delete().like("titulo", "Cuscuz de teste e2e%");
   await admin.from("receitas").delete().like("titulo", "Bloqueada %");
   await admin.from("pratos").delete().like("nome", "Prato novo %");

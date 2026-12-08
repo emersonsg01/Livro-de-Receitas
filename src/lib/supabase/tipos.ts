@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"extracoes_camera": {
+                  Row: {
+                    "criado_em": string,"id": number,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"id"?: number,"usuario_id"?: string
+                  }
+                  Update: {
+                    "criado_em"?: string,"id"?: number,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"fotos_pratos": {
                   Row: {
                     "criado_em": string,"id": number,"imagem": string,"legenda": string | null,"motivo_rejeicao": string | null,"receita_id": number,"status": Database["public"]['Enums']["status_conteudo"],"usuario_id": string | null
@@ -54,6 +68,26 @@ export type Database = {
       columns: ["receita_id"]
 isOneToOne: false
       referencedRelation: "receitas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"importacoes": {
+                  Row: {
+                    "arquivo": string,"criado_em": string,"erro": string | null,"hash": string,"id": number,"lote_id": number,"pagina": number,"receitas_geradas": number,"status": string,"tokens_entrada": number,"tokens_saida": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arquivo": string,"criado_em"?: string,"erro"?: string | null,"hash": string,"id"?: number,"lote_id": number,"pagina"?: number,"receitas_geradas"?: number,"status"?: string,"tokens_entrada"?: number,"tokens_saida"?: number
+                  }
+                  Update: {
+                    "arquivo"?: string,"criado_em"?: string,"erro"?: string | null,"hash"?: string,"id"?: number,"lote_id"?: number,"pagina"?: number,"receitas_geradas"?: number,"status"?: string,"tokens_entrada"?: number,"tokens_saida"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "importacoes_lote_id_fkey"
+      columns: ["lote_id"]
+isOneToOne: false
+      referencedRelation: "lotes"
       referencedColumns: ["id"]
     }
                   ]
@@ -76,6 +110,34 @@ isOneToOne: false
       referencedRelation: "ingredientes"
       referencedColumns: ["id"]
     }
+                  ]
+                },"livros_bloqueados": {
+                  Row: {
+                    "criado_em": string,"criado_por": string | null,"livro": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"criado_por"?: string | null,"livro": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"criado_por"?: string | null,"livro"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"lotes": {
+                  Row: {
+                    "criado_em": string,"id": number,"livro": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"id"?: number,"livro": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"id"?: number,"livro"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"paises": {
                   Row: {
@@ -133,14 +195,14 @@ isOneToOne: false
                   ]
                 },"receita_ingredientes": {
                   Row: {
-                    "id": number,"ingrediente_id": number,"observacao": string | null,"opcional": boolean,"ordem": number,"quantidade": number | null,"receita_id": number,"texto_original": string | null,"unidade": string | null
+                    "id": number,"ingrediente_id": number | null,"nome_sugerido": string | null,"observacao": string | null,"opcional": boolean,"ordem": number,"quantidade": number | null,"receita_id": number,"texto_original": string | null,"unidade": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: number,"ingrediente_id": number,"observacao"?: string | null,"opcional"?: boolean,"ordem"?: number,"quantidade"?: number | null,"receita_id": number,"texto_original"?: string | null,"unidade"?: string | null
+                    "id"?: number,"ingrediente_id"?: number | null,"nome_sugerido"?: string | null,"observacao"?: string | null,"opcional"?: boolean,"ordem"?: number,"quantidade"?: number | null,"receita_id": number,"texto_original"?: string | null,"unidade"?: string | null
                   }
                   Update: {
-                    "id"?: number,"ingrediente_id"?: number,"observacao"?: string | null,"opcional"?: boolean,"ordem"?: number,"quantidade"?: number | null,"receita_id"?: number,"texto_original"?: string | null,"unidade"?: string | null
+                    "id"?: number,"ingrediente_id"?: number | null,"nome_sugerido"?: string | null,"observacao"?: string | null,"opcional"?: boolean,"ordem"?: number,"quantidade"?: number | null,"receita_id"?: number,"texto_original"?: string | null,"unidade"?: string | null
                   }
                   Relationships: [
                     {
@@ -159,17 +221,23 @@ isOneToOne: false
                   ]
                 },"receitas": {
                   Row: {
-                    "aprovado_por": string | null,"autor_id": string | null,"campos_incertos": (string)[],"categoria": Database["public"]['Enums']["categoria_receita"],"criado_em": string,"descricao": string | null,"dicas": string | null,"dificuldade": Database["public"]['Enums']["dificuldade_receita"] | null,"fonte": string | null,"id": number,"imagem": string | null,"imagem_original": string | null,"lote_id": number | null,"motivo_rejeicao": string | null,"nome_original": string | null,"origem": Database["public"]['Enums']["origem_receita"],"pais_id": number | null,"passos": (string)[],"porcoes": number | null,"prato_id": number | null,"regiao_id": number | null,"revisado_em": string | null,"revisao_de": number | null,"slug": string,"status": Database["public"]['Enums']["status_conteudo"],"tempo_cozimento_min": number | null,"tempo_preparo_min": number | null,"tipo": Database["public"]['Enums']["tipo_receita"],"titulo": string
+                    "aprovado_por": string | null,"autor_id": string | null,"campos_incertos": (string)[],"categoria": Database["public"]['Enums']["categoria_receita"],"criado_em": string,"descricao": string | null,"dicas": string | null,"dificuldade": Database["public"]['Enums']["dificuldade_receita"] | null,"fonte": string | null,"id": number,"imagem": string | null,"imagem_original": string | null,"imagem_sugerida": string | null,"lote_id": number | null,"motivo_rejeicao": string | null,"nome_original": string | null,"origem": Database["public"]['Enums']["origem_receita"],"pais_id": number | null,"passos": (string)[],"porcoes": number | null,"prato_id": number | null,"regiao_id": number | null,"revisado_em": string | null,"revisao_de": number | null,"slug": string,"status": Database["public"]['Enums']["status_conteudo"],"tempo_cozimento_min": number | null,"tempo_preparo_min": number | null,"tipo": Database["public"]['Enums']["tipo_receita"],"titulo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "aprovado_por"?: string | null,"autor_id"?: string | null,"campos_incertos"?: (string)[],"categoria": Database["public"]['Enums']["categoria_receita"],"criado_em"?: string,"descricao"?: string | null,"dicas"?: string | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_receita"] | null,"fonte"?: string | null,"id"?: number,"imagem"?: string | null,"imagem_original"?: string | null,"lote_id"?: number | null,"motivo_rejeicao"?: string | null,"nome_original"?: string | null,"origem"?: Database["public"]['Enums']["origem_receita"],"pais_id"?: number | null,"passos"?: (string)[],"porcoes"?: number | null,"prato_id"?: number | null,"regiao_id"?: number | null,"revisado_em"?: string | null,"revisao_de"?: number | null,"slug"?: string,"status"?: Database["public"]['Enums']["status_conteudo"],"tempo_cozimento_min"?: number | null,"tempo_preparo_min"?: number | null,"tipo": Database["public"]['Enums']["tipo_receita"],"titulo": string
+                    "aprovado_por"?: string | null,"autor_id"?: string | null,"campos_incertos"?: (string)[],"categoria": Database["public"]['Enums']["categoria_receita"],"criado_em"?: string,"descricao"?: string | null,"dicas"?: string | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_receita"] | null,"fonte"?: string | null,"id"?: number,"imagem"?: string | null,"imagem_original"?: string | null,"imagem_sugerida"?: string | null,"lote_id"?: number | null,"motivo_rejeicao"?: string | null,"nome_original"?: string | null,"origem"?: Database["public"]['Enums']["origem_receita"],"pais_id"?: number | null,"passos"?: (string)[],"porcoes"?: number | null,"prato_id"?: number | null,"regiao_id"?: number | null,"revisado_em"?: string | null,"revisao_de"?: number | null,"slug"?: string,"status"?: Database["public"]['Enums']["status_conteudo"],"tempo_cozimento_min"?: number | null,"tempo_preparo_min"?: number | null,"tipo": Database["public"]['Enums']["tipo_receita"],"titulo": string
                   }
                   Update: {
-                    "aprovado_por"?: string | null,"autor_id"?: string | null,"campos_incertos"?: (string)[],"categoria"?: Database["public"]['Enums']["categoria_receita"],"criado_em"?: string,"descricao"?: string | null,"dicas"?: string | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_receita"] | null,"fonte"?: string | null,"id"?: number,"imagem"?: string | null,"imagem_original"?: string | null,"lote_id"?: number | null,"motivo_rejeicao"?: string | null,"nome_original"?: string | null,"origem"?: Database["public"]['Enums']["origem_receita"],"pais_id"?: number | null,"passos"?: (string)[],"porcoes"?: number | null,"prato_id"?: number | null,"regiao_id"?: number | null,"revisado_em"?: string | null,"revisao_de"?: number | null,"slug"?: string,"status"?: Database["public"]['Enums']["status_conteudo"],"tempo_cozimento_min"?: number | null,"tempo_preparo_min"?: number | null,"tipo"?: Database["public"]['Enums']["tipo_receita"],"titulo"?: string
+                    "aprovado_por"?: string | null,"autor_id"?: string | null,"campos_incertos"?: (string)[],"categoria"?: Database["public"]['Enums']["categoria_receita"],"criado_em"?: string,"descricao"?: string | null,"dicas"?: string | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_receita"] | null,"fonte"?: string | null,"id"?: number,"imagem"?: string | null,"imagem_original"?: string | null,"imagem_sugerida"?: string | null,"lote_id"?: number | null,"motivo_rejeicao"?: string | null,"nome_original"?: string | null,"origem"?: Database["public"]['Enums']["origem_receita"],"pais_id"?: number | null,"passos"?: (string)[],"porcoes"?: number | null,"prato_id"?: number | null,"regiao_id"?: number | null,"revisado_em"?: string | null,"revisao_de"?: number | null,"slug"?: string,"status"?: Database["public"]['Enums']["status_conteudo"],"tempo_cozimento_min"?: number | null,"tempo_preparo_min"?: number | null,"tipo"?: Database["public"]['Enums']["tipo_receita"],"titulo"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "receitas_lote_fk"
+      columns: ["lote_id"]
+isOneToOne: false
+      referencedRelation: "lotes"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "receitas_pais_id_fkey"
       columns: ["pais_id"]
 isOneToOne: false
@@ -235,14 +303,23 @@ isOneToOne: false
               "categoria": Database["public"]['Enums']["categoria_receita"],"dificuldade": Database["public"]['Enums']["dificuldade_receita"],"faltando": (string)[],"id": number,"imagem": string,"pais_codigo": string,"pais_nome": string,"porcentagem": number,"prato_nome": string,"slug": string,"tempo_total": number,"tenho": number,"tipo": Database["public"]['Enums']["tipo_receita"],"titulo": string,"total": number,"total_resultados": number
             }[]
                            },
+"campos_extraiveis":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "contar_lote":
 { Args: { "lote"?: number }; Returns: number
                            },
 "criar_prato":
 { Args: { "descricao"?: string,"nome": string }; Returns: number
                            },
+"definir_livro_bloqueado":
+{ Args: { "bloquear": boolean,"livro": string }; Returns: undefined
+                           },
 "definir_usuario":
 { Args: { "alvo": string,"bloquear": boolean,"novo_papel": Database["public"]['Enums']["papel_usuario"] }; Returns: undefined
+                           },
+"descartar_imagem_sugerida":
+{ Args: { "alvo": number }; Returns: undefined
                            },
 "eh_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -259,8 +336,14 @@ isOneToOne: false
 "exigir_moderador":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"filtrar_incertos":
+{ Args: { "campos": Json,"com_sugestao": boolean }; Returns: (string)[]
+                           },
 "gerar_slug":
 { Args: { "tabela": unknown,"texto": string }; Returns: string
+                           },
+"gravar_importacao":
+{ Args: { "imp": number,"receitas": Json }; Returns: number
                            },
 "gravar_ingredientes":
 { Args: { "itens": Json,"rid": number }; Returns: undefined
@@ -299,6 +382,9 @@ isOneToOne: false
 "rejeitar_receita":
 { Args: { "alvo": number,"motivo": string }; Returns: undefined
                            },
+"resolver_sugestao":
+{ Args: { "criar"?: boolean,"ingrediente"?: number,"linha": number }; Returns: number
+                           },
 "salvar_receita_moderacao":
 { Args: { "alvo": number,"dados": Json }; Returns: undefined
                            },
@@ -309,6 +395,9 @@ isOneToOne: false
                            },
 "tem_idade_minima":
 { Args: { "hoje"?: string,"nasc": string }; Returns: boolean
+                           },
+"tem_sugestao":
+{ Args: { "rid": number }; Returns: boolean
                            }
           }
           Enums: {
