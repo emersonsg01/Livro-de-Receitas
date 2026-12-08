@@ -107,7 +107,7 @@ test("ligar a um prato-mãe e criar prato novo", async ({ page }) => {
 
 test("juntar duas pendentes", async ({ page }) => {
   const a = await criarReceita({ autorId: null, status: "pendente", titulo: `Parte um ${Date.now()}`, passos: ["Primeiro passo."] });
-  const b = await criarReceita({ autorId: null, status: "pendente", titulo: `Parte dois ${Date.now()}`, passos: ["Segundo passo."], ingredientes: ["arroz", "ovo"] });
+  const b = await criarReceita({ autorId: null, status: "pendente", titulo: `Parte dois ${Date.now()}`, passos: ["Segundo passo."], ingredientes: ["gergelim", "louro"] });
   await entrarModerador(page);
   await page.goto(`/admin/receitas/${a.id}`);
   await page.getByLabel("Número da outra receita").fill(String(b.id));

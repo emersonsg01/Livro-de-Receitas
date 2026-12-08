@@ -28,7 +28,7 @@ reset role;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}';
-select is((select count(*) from storage.objects where bucket_id = 'envios')::int, 1, 'moderador lê envios');
+select is((select count(*) from storage.objects where bucket_id = 'envios' and name like '00000000-0000-0000-0000-0000000000c1/%')::int, 1, 'moderador lê envios');
 
 select * from finish();
 rollback;

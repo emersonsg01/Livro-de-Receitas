@@ -35,6 +35,13 @@ Os links dos e-mails usam `token_hash` e são verificados em `/auth/confirm`, en
 
 `/termos` e `/privacidade` têm um texto inicial em linguagem simples. **Revise antes de publicar**, de preferência com um advogado.
 
+## Moderação
+
+- Todo envio (receita, edição de receita aprovada e foto "Eu fiz!") entra como **pendente** e só aparece para o público depois de aprovado no painel `/admin`.
+- O painel tem: fila de receitas (ordem "menos incertezas primeiro", filtro por lote e aprovação em lote só das receitas sem campos incertos, com confirmação), revisão com recusa por motivo, edição, ligação a um prato-mãe e junção de duas pendentes; fila de fotos; ingredientes (sinônimos, família, básico, mesclar); usuários.
+- **Moderadores:** o admin promove em `/admin/usuarios` ("Tornar moderador"). Só o admin muda papéis e bloqueia; usuário bloqueado não envia receitas nem fotos.
+- **Armazenamento:** as fotos enviadas vão para o bucket **privado** `envios` (só o dono e a moderação leem). Ao aprovar, o servidor copia a foto para o bucket **público** `fotos` e apaga o original. Os dois buckets são criados pela migração `20261207000006_moderacao.sql`, com limite de 5 MB e só JPG, PNG e WebP.
+
 ## Testes
 
 ```bash

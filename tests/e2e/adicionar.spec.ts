@@ -59,12 +59,12 @@ test("erro de validação mantém o que foi digitado", async ({ page }) => {
 
 test("autor edita receita aprovada; a versão publicada só muda após a revisão", async ({ page, browser }) => {
   const u = await criarUsuarioConfirmado({ perfilCompleto: true });
-  const r = await criarReceita({ autorId: u.id, titulo: `Feijoada do autor ${Date.now()}`, ingredientes: ["arroz", "ovo"] });
+  const r = await criarReceita({ autorId: u.id, titulo: `Feijoada do autor ${Date.now()}`, ingredientes: ["gergelim", "louro"] });
   await entrar(page, u.email, u.senha);
   await page.goto(`/receitas/${r.slug}`);
   await page.getByRole("link", { name: "Editar receita" }).click();
   await expect(page.getByLabel("Nome da receita")).toHaveValue(r.titulo);
-  await expect(page.getByLabel("Quantidade de arroz")).toBeVisible();
+  await expect(page.getByLabel("Quantidade de gergelim")).toBeVisible();
   await page.getByLabel("Nome da receita").fill(`${r.titulo} melhorada`);
   await page.getByRole("button", { name: "Enviar edição para revisão" }).click();
   await expect(page).toHaveURL(/\/perfil\?enviada=1/);

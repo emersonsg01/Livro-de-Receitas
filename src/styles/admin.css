@@ -1,12 +1,12 @@
 /* Painel de moderação — só tokens. */
-.painel { display: grid; grid-template-columns: 200px 1fr; gap: 1.5rem; align-items: start; }
+.painel { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .painel-nav { display: grid; gap: .3rem; position: sticky; top: 5rem; }
 .painel-nav a { padding: .55rem .8rem; border-radius: 10px; color: var(--text); text-decoration: none; }
 .painel-nav a:hover, .painel-nav a:focus-visible { background: var(--surface-2); }
 .painel-conteudo { display: grid; gap: 1rem; min-width: 0; }
 .painel-conteudo h1 { margin: 0; font-size: clamp(1.7rem, 3.5vw, 2.3rem); }
 @media (max-width: 760px) {
-  .painel { grid-template-columns: 1fr; }
+  .painel { grid-template-columns: minmax(0, 1fr); }
   .painel-nav { position: static; display: flex; flex-wrap: wrap; }
 }
 .numeros-painel { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; }
@@ -15,7 +15,7 @@
 .filtros-painel { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
 .filtros-painel label { display: grid; gap: .25rem; font-size: 13px; color: var(--muted); font-weight: 600; }
 .filtros-painel .entrada { margin: 0; }
-.tabela-rolagem { overflow-x: auto; }
+.tabela-rolagem { overflow-x: auto; position: relative; } /* relative: o .sr-only absoluto não escapa do recorte */
 .tabela { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .tabela th, .tabela td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 .tabela th { color: var(--muted); font-size: 13px; font-weight: 600; }
