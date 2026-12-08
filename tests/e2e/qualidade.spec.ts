@@ -1,10 +1,17 @@
 import { test, expect, devices, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { criarUsuarioConfirmado, entrar } from "./apoio/usuarios";
+import { clienteAdmin, criarUsuarioConfirmado, entrar } from "./apoio/usuarios";
+
+let frango = 0;
+test.beforeAll(async () => {
+  const { data } = await clienteAdmin().from("ingredientes").select("id").eq("nome", "frango").single();
+  frango = data!.id;
+});
+const url = (c: string) => c.replace("__FRANGO__", String(frango));
 
 const TEMAS = ["terracota", "ervas", "especiarias"] as const;
 const APARENCIAS = ["claro", "escuro"] as const;
-const PAGINAS = ["/", "/entrar", "/cadastro"];
+const PAGINAS = ["/", "/entrar", "/cadastro", "/explorar?ing=__FRANGO__", "/receitas/galinhada", "/pratos/arroz-com-frango-pelo-mundo"];
 
 async function fixarTema(page: Page, tema: string, aparencia: string) {
   await page.addInitScript(([t, a]) => {
@@ -18,7 +25,7 @@ for (const tema of TEMAS) {
     test(`contraste AA em ${tema}/${aparencia}`, async ({ page }) => {
       await fixarTema(page, tema, aparencia);
       for (const caminho of PAGINAS) {
-        await page.goto(caminho);
+        await page.goto(url(caminho));
         await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
         await expect(page.locator("html")).toHaveAttribute("data-modo", aparencia);
         // rola como um leitor (dispara os elementos que aparecem ao rolar) e espera as
@@ -46,6 +53,14 @@ test.describe("movimento reduzido", () => {
     const n = await page.locator(".hero").evaluate((el) => el.getAnimations({ subtree: true }).length);
     expect(n).toBe(0);
   });
+  test("receita, prato e explorar sem animações", async ({ page }) => {
+    for (const c of ["/receitas/galinhada", "/pratos/arroz-com-frango-pelo-mundo", "/explorar?ing=__FRANGO__", "/"]) {
+      await page.goto(url(c));
+      await page.mouse.wheel(0, 2000);
+      expect(await page.evaluate(() => document.getAnimations().length), c).toBe(0);
+      expect(await page.locator(".revela:not(.visivel)").count(), c).toBe(0);
+    }
+  });
 });
 
 test.describe("celular", () => {
@@ -57,8 +72,8 @@ test.describe("celular", () => {
     page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
   test("páginas públicas sem rolagem horizontal", async ({ page }) => {
-    for (const caminho of ["/", "/entrar"]) {
-      await page.goto(caminho);
+    for (const caminho of ["/", "/entrar", "/explorar?ing=__FRANGO__", "/receitas/galinhada", "/pratos/arroz-com-frango-pelo-mundo"]) {
+      await page.goto(url(caminho));
       expect(await semRolagemLateral(page), caminho).toBe(true);
     }
   });

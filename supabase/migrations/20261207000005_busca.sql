@@ -49,18 +49,22 @@ returns table(
   pais_codigo char(2), pais_nome text, tempo_total int, dificuldade public.dificuldade_receita,
   imagem text, prato_nome text, total int, tenho int, faltando text[], porcentagem int, total_resultados bigint
 )
-language sql stable
+language plpgsql stable
 set search_path = ''
 as $$
+begin
+  -- SQL dinâmico: cada chamada recebe um plano feito para os valores reais dos filtros.
+  -- Com plano genérico (função SQL), 5 mil receitas levavam ~44 s; assim, ~60 ms.
+  return query execute $q$
   with recursive marcados as (
     -- os marcados e todos os seus descendentes (marcar o pai satisfaz os filhos)
-    select i.id from public.ingredientes i where i.id = any(coalesce(ing, '{}'))
+    select i.id from public.ingredientes i where i.id = any(coalesce($1, '{}'))
     union
     select f.id from public.ingredientes f join marcados m on f.pai_id = m.id
   ),
   busca as (
-    select public.imutavel_unaccent(lower(trim(termo))) as t,
-           cardinality(coalesce(ing, '{}')) > 0 as com_ing
+    select public.imutavel_unaccent(lower(trim($4))) as t,
+           cardinality(coalesce($1, '{}')) > 0 as com_ing
   ),
   base as (
     select r.id, r.slug, r.titulo, r.tipo, r.categoria, p.codigo as pais_codigo, p.nome as pais_nome,
@@ -71,12 +75,12 @@ as $$
     left join public.pratos pr on pr.id = r.prato_id
     cross join busca b
     where r.status = 'aprovada' and r.revisao_de is null
-      and (tipo_f is null or r.tipo = tipo_f)
-      and (categoria_f is null or r.categoria = categoria_f)
-      and (continente_f is null or p.continente_id = continente_f)
-      and (pais_f is null or p.codigo = upper(pais_f))
-      and (tempo_max is null or coalesce(r.tempo_preparo_min, 0) + coalesce(r.tempo_cozimento_min, 0) <= tempo_max)
-      and (dificuldade_f is null or r.dificuldade = dificuldade_f)
+      and ($5 is null or r.tipo = $5)
+      and ($6 is null or r.categoria = $6)
+      and ($7 is null or p.continente_id = $7)
+      and ($8 is null or p.codigo = upper($8))
+      and ($9 is null or coalesce(r.tempo_preparo_min, 0) + coalesce(r.tempo_cozimento_min, 0) <= $9)
+      and ($10 is null or r.dificuldade = $10)
       and (b.t is null or b.t = '' or exists (
         select 1 from unnest(array[r.titulo, r.nome_original, pr.nome]) as alvo(txt)
         where txt is not null and (
@@ -92,7 +96,7 @@ as $$
     from base b
     left join public.receita_ingredientes ri on ri.receita_id = b.id
     left join public.ingredientes i on i.id = ri.ingrediente_id
-    cross join lateral (select ri.id is not null and not ri.opcional and (contar_basicos or not i.basico) as conta) c
+    cross join lateral (select ri.id is not null and not ri.opcional and ($3 or not i.basico) as conta) c
     group by b.id
   ),
   resultado as (
@@ -100,7 +104,7 @@ as $$
       coalesce(round(100.0 * c.tenho / nullif(c.total, 0)), 100)::int as porcentagem
     from base b join contagem c on c.id = b.id cross join busca s
     where not s.com_ing
-       or (c.tenho >= 1 and (max_faltando is null or cardinality(c.faltando) <= max_faltando))
+       or (c.tenho >= 1 and ($2 is null or cardinality(c.faltando) <= $2))
   )
   select r.id, r.slug, r.titulo, r.tipo, r.categoria, r.pais_codigo, r.pais_nome, r.tempo_total, r.dificuldade,
     r.imagem, r.prato_nome, r.total, r.tenho, r.faltando, r.porcentagem, count(*) over () as total_resultados
@@ -109,8 +113,11 @@ as $$
     case when s.com_ing then -r.porcentagem else 0 end,
     case when s.com_ing then cardinality(r.faltando) else 0 end,
     r.titulo
-  limit greatest(1, least(coalesce(limite, 24), 100))
-  offset greatest(0, coalesce(deslocamento, 0))
+  limit greatest(1, least(coalesce($11, 24), 100))
+  offset greatest(0, coalesce($12, 0))
+  $q$
+  using ing, max_faltando, contar_basicos, termo, tipo_f, categoria_f, continente_f, pais_f, tempo_max, dificuldade_f, limite, deslocamento;
+end;
 $$;
 
 grant execute on function public.sugerir_ingredientes(text, int) to anon, authenticated;
