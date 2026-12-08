@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
-import { temIdadeMinima, perfilSchema, senhaSchema, MSG_IDADE } from "@/lib/perfil/validacao";
+import { describe, expect, it, test } from "vitest";
+import { temIdadeMinima, perfilSchema, senhaSchema, MSG_IDADE, hojeLocal } from "@/lib/perfil/validacao";
 
 test("13 anos exatamente hoje é aceito", () => expect(temIdadeMinima("2013-12-07", "2026-12-07")).toBe(true));
 test("faltando um dia é bloqueado", () => expect(temIdadeMinima("2013-12-08", "2026-12-07")).toBe(false));
@@ -24,4 +24,13 @@ test("senha com menos de 8 caracteres é rejeitada", () => {
   const r = senhaSchema.safeParse("1234567");
   expect(r.success).toBe(false);
   expect(r.error?.issues[0].message).toBe("A senha precisa ter pelo menos 8 caracteres.");
+});
+
+describe("hojeLocal usa o fuso de referência (America/Sao_Paulo)", () => {
+  it("01:00 UTC de 8/12 ainda é 7/12 no Brasil", () => {
+    expect(hojeLocal(new Date("2026-12-08T01:00:00Z"))).toBe("2026-12-07");
+  });
+  it("03:00 UTC de 8/12 já é 8/12 no Brasil", () => {
+    expect(hojeLocal(new Date("2026-12-08T03:00:00Z"))).toBe("2026-12-08");
+  });
 });

@@ -25,7 +25,7 @@ export async function cadastrarComEmail(_: EstadoForm, form: FormData): Promise<
     email: r.data.email,
     password: r.data.senha,
     options: {
-      emailRedirectTo: `${await origemAtual()}/auth/callback`,
+      emailRedirectTo: `${await origemAtual()}/`, // o link do e-mail vai para /auth/confirm (template)
       data: { aceite_termos_em: new Date().toISOString() },
     },
   });

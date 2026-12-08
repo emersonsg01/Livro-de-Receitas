@@ -46,7 +46,7 @@ export async function recuperarSenha(_: EstadoForm, form: FormData): Promise<Est
   if (!email.success) return { erro: email.error.issues[0].message };
   const supabase = await criarClienteServidor();
   await supabase.auth.resetPasswordForEmail(email.data, {
-    redirectTo: `${await origemAtual()}/auth/callback?tipo=recuperacao&volta=/trocar-senha`,
+    redirectTo: `${await origemAtual()}/trocar-senha`, // o link do e-mail vai para /auth/confirm (template)
   });
   // Mesma resposta exista ou não a conta (não revela e-mails cadastrados).
   return { ok: "Se houver uma conta com este e-mail, enviamos um link para criar uma nova senha." };

@@ -27,6 +27,10 @@ Os botões já aparecem, mas só funcionam com credenciais reais:
 2. **Facebook (Meta):** em [Meta for Developers](https://developers.facebook.com/) crie um app com *Login do Facebook*, use o mesmo URI de redirecionamento e informe as URLs públicas de `/privacidade` e de exclusão de dados.
 3. Coloque os valores no arquivo `.env` da raiz (`SUPABASE_AUTH_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_GOOGLE_SECRET`, `SUPABASE_AUTH_FACEBOOK_CLIENT_ID`, `SUPABASE_AUTH_FACEBOOK_SECRET`) e reinicie com `npx supabase stop` seguido de `npx supabase start`.
 
+## E-mails de confirmação e recuperação
+
+Os links dos e-mails usam `token_hash` e são verificados em `/auth/confirm`, então funcionam em qualquer navegador ou aparelho. No ambiente local os modelos ficam em `supabase/templates/` (já configurados em `supabase/config.jsonc`). No Supabase em nuvem, copie o conteúdo de `confirmacao.html` e `recuperacao.html` para **Authentication → Email Templates** ("Confirm signup" e "Reset password").
+
 ## Textos legais
 
 `/termos` e `/privacidade` têm um texto inicial em linguagem simples. **Revise antes de publicar**, de preferência com um advogado.

@@ -10,7 +10,7 @@ export async function linkDeConfirmacao(email: string, tentativas = 30): Promise
     if (messages?.length) {
       const msg = await (await fetch(`${MAILPIT}/message/${messages[0].ID}`)).json();
       const html: string = msg.HTML || msg.Text || "";
-      const m = html.match(/https?:\/\/[^"'\s<>]+\/auth\/v1\/verify[^"'\s<>]+/);
+      const m = html.match(/https?:\/\/[^"'\s<>]+\/auth\/(?:v1\/verify|confirm)[^"'\s<>]+/);
       if (m) return m[0].replace(/&amp;/g, "&");
     }
     await new Promise((res) => setTimeout(res, 500));

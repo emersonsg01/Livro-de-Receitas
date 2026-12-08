@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { exigirEstado } from "@/lib/exigir-estado";
 import { FormSenha } from "@/components/perfil/FormSenha";
+import { sessaoDeRecuperacao } from "@/lib/auth/sessao-recuperacao";
 
 export const metadata: Metadata = { title: "Nova senha" };
 
 export default async function TrocarSenha() {
-  const { estado } = await exigirEstado("/trocar-senha");
-  const recuperacao = (await cookies()).get("lr-recuperacao")?.value === "1";
+  const { supabase, estado } = await exigirEstado("/trocar-senha");
+  const recuperacao = await sessaoDeRecuperacao(supabase);
   const obrigatoria = estado.logado && estado.precisaTrocarSenha;
   return (
     <section className="cartao linho cartao-estreito">

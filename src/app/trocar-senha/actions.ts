@@ -1,22 +1,22 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { exigirEstado } from "@/lib/exigir-estado";
 import { senhaSchema } from "@/lib/perfil/validacao";
 import { traduzirErroAuth } from "@/lib/auth/erros";
 import type { EstadoForm } from "@/app/entrar/actions";
+import { sessaoDeRecuperacao } from "@/lib/auth/sessao-recuperacao";
+import { criarClienteAdmin } from "@/lib/supabase/admin";
 
 /**
  * Troca a senha. Exige a senha atual, exceto quando o usuário chegou pelo link de recuperação
- * (cookie lr-recuperacao, válido por 15 min).
+ * (sessão com amr "recovery" de até 15 min, assinada pelo Supabase).
  */
 export async function trocarSenha(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const { supabase, usuario } = await exigirEstado("/trocar-senha");
   if (!usuario?.email) redirect("/entrar");
 
-  const jar = await cookies();
-  const recuperacao = jar.get("lr-recuperacao")?.value === "1";
+  const recuperacao = await sessaoDeRecuperacao(supabase);
   const atual = String(form.get("senhaAtual") ?? "");
   const nova = String(form.get("novaSenha") ?? "");
   const confirmacao = String(form.get("confirmacao") ?? "");
@@ -33,8 +33,10 @@ export async function trocarSenha(_: EstadoForm, form: FormData): Promise<Estado
 
   const { error } = await supabase.auth.updateUser({ password: nova });
   if (error) return { erro: traduzirErroAuth(error) };
-  await supabase.rpc("marcar_senha_trocada");
-  jar.delete("lr-recuperacao");
+  // Só o servidor desliga a troca obrigatória, e só depois de a senha mudar de fato.
+  const { error: erroFlag } = await criarClienteAdmin()
+    .from("profiles").update({ precisa_trocar_senha: false }).eq("user_id", usuario.id);
+  if (erroFlag) return { erro: "Sua senha foi alterada, mas não conseguimos concluir. Tente entrar de novo." };
 
   if (form.get("origem") === "perfil") return { ok: "Senha alterada." };
   redirect("/");

@@ -9,3 +9,8 @@ test("visitante abre a página inicial normalmente", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL("http://localhost:3000/");
 });
+
+test("caminho terminado em letras de extensão (ex.: 'mexico') também passa pelos portões", async ({ page }) => {
+  await page.goto("/perfil/mexico");
+  await expect(page).toHaveURL(/\/entrar\?volta=%2Fperfil%2Fmexico/);
+});

@@ -30,9 +30,12 @@ export function temIdadeMinima(nasc: string, hoje: string): boolean {
 }
 
 /** Data local de hoje em YYYY-MM-DD. */
+/** Fuso de referência para "hoje" (idade mínima). O banco usa o mesmo em public.hoje_referencia(). */
+export const FUSO_REFERENCIA = "America/Sao_Paulo";
+
 export function hojeLocal(agora: Date = new Date()): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${agora.getFullYear()}-${p(agora.getMonth() + 1)}-${p(agora.getDate())}`;
+  // en-CA formata como AAAA-MM-DD
+  return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO_REFERENCIA, year: "numeric", month: "2-digit", day: "2-digit" }).format(agora);
 }
 
 const texto = (rotulo: string) =>
