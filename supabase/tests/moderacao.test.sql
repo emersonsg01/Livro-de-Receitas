@@ -81,10 +81,10 @@ select is((select r.titulo || '/' || (select count(*) from public.receita_ingred
 reset role;
 
 -- lote 77: sem incerteza, com incerteza e uma edição sem incerteza
-insert into public.receitas (titulo, tipo, categoria, autor_id, status, lote_id, campos_incertos, revisao_de) values
-  ('Lote certa', 'doce', 'sobremesa', '00000000-0000-0000-0000-0000000000b3', 'pendente', 77, '{}', null),
-  ('Lote incerta', 'doce', 'sobremesa', '00000000-0000-0000-0000-0000000000b3', 'pendente', 77, '{quantidade}', null),
-  ('Outra editada', 'salgado', 'prato_principal', '00000000-0000-0000-0000-0000000000b3', 'pendente', 77, '{}', pg_temp.v('outra'));
+insert into public.receitas (titulo, tipo, categoria, autor_id, status, origem, lote_id, campos_incertos, revisao_de) values
+  ('Lote certa', 'doce', 'sobremesa', null, 'pendente', 'livro', 77, '{}', null),
+  ('Lote incerta', 'doce', 'sobremesa', null, 'pendente', 'livro', 77, '{quantidade}', null),
+  ('Outra editada', 'salgado', 'prato_principal', '00000000-0000-0000-0000-0000000000b3', 'pendente', 'usuario', 77, '{}', pg_temp.v('outra'));
 -- juntar: duas pendentes
 insert into public.receitas (titulo, tipo, categoria, autor_id, status, passos) values
   ('Junta um', 'doce', 'sobremesa', '00000000-0000-0000-0000-0000000000b3', 'pendente', '{a}'),
@@ -97,11 +97,11 @@ insert into public.ingredientes (nome, sinonimos) values ('aipim2', '{aipim dois
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
-select is(public.contar_lote(77), 2, 'contar_lote conta só as sem incerteza');
-select is(public.aprovar_lote(77), 2, 'aprovar_lote aprova as sem incerteza (Review Focus 4)');
+select is(public.contar_lote(77), 1, 'contar_lote conta só as sem incerteza');
+select is(public.aprovar_lote(77), 1, 'aprovar_lote aprova as sem incerteza (Review Focus 4)');
 select is((select status::text from public.receitas where titulo = 'Lote incerta'), 'pendente', 'a incerta fica na fila');
-select is((select titulo from public.receitas where id = pg_temp.v('outra')), 'Outra editada',
-  'edição aprovada em lote substitui a original');
+select is((select titulo from public.receitas where id = pg_temp.v('outra')), 'Receita do outro',
+  'edição de usuário não entra no lote (revisão individual)');
 select throws_ok($$ select public.juntar_receitas(pg_temp.v('j1'), pg_temp.v('j1')) $$, 'P0001', 'juntar_invalido',
   'não junta a receita com ela mesma (Review Focus 5)');
 select throws_ok($$ select public.juntar_receitas(pg_temp.v('j1'), pg_temp.v('orig')) $$, 'P0001', 'juntar_invalido',

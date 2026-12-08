@@ -5,7 +5,7 @@ export const FONTE_E2E = "e2e";
 
 type Opcoes = {
   autorId: string | null; titulo?: string; status?: "pendente" | "aprovada" | "rejeitada";
-  lote?: number; incertos?: string[]; revisaoDe?: number; motivo?: string; passos?: string[]; ingredientes?: string[];
+  lote?: number; incertos?: string[]; revisaoDe?: number; motivo?: string; passos?: string[]; ingredientes?: string[]; origem?: "usuario" | "livro" | "camera";
 };
 
 /** Cria uma receita direto no banco (service role) para os testes. */
@@ -15,7 +15,7 @@ export async function criarReceita(op: Opcoes): Promise<{ id: number; slug: stri
   const { data: br } = await admin.from("paises").select("id").eq("codigo", "BR").single();
   const { data, error } = await admin.from("receitas").insert({
     titulo, tipo: "salgado", categoria: "prato_principal", autor_id: op.autorId, status: op.status ?? "aprovada",
-    pais_id: br!.id, lote_id: op.lote ?? null, campos_incertos: op.incertos ?? [], revisao_de: op.revisaoDe ?? null,
+    pais_id: br!.id, lote_id: op.lote ?? null, origem: op.origem ?? (op.lote != null ? "livro" : "usuario"), campos_incertos: op.incertos ?? [], revisao_de: op.revisaoDe ?? null,
     motivo_rejeicao: op.motivo ?? null, passos: op.passos ?? ["Misture tudo.", "Sirva."], fonte: FONTE_E2E,
   }).select("id, slug").single();
   if (error || !data) throw error ?? new Error("falha ao criar receita");

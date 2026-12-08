@@ -90,6 +90,14 @@ test("outro usuário não abre a edição de receita alheia (Review Focus 2)", a
   expect(resp?.status()).toBe(404);
 });
 
+test("visitante sem login na edição vai para o login (sem erro 500)", async ({ page }) => {
+  const dono = await criarUsuarioConfirmado({ perfilCompleto: true });
+  const r = await criarReceita({ autorId: dono.id });
+  const resp = await page.goto(`/receitas/${r.slug}/editar`);
+  expect(resp?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/entrar\?volta=/);
+});
+
 test("usuário bloqueado vê o aviso ao enviar", async ({ page }) => {
   const u = await criarUsuarioConfirmado({ perfilCompleto: true });
   await bloquear(u.id);

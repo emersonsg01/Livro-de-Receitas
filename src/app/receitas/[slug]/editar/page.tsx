@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { exigirEstado } from "@/lib/exigir-estado";
 import { listarPaises } from "@/lib/perfil/dados";
 import { pratosParaSelect, receitaPorSlug } from "@/lib/receitas/consultas";
@@ -12,9 +12,11 @@ export const metadata: Metadata = { title: "Editar receita" };
 export default async function EditarReceita({ params }: PageProps<"/receitas/[slug]/editar">) {
   const { slug } = await params;
   const { supabase, usuario } = await exigirEstado(`/receitas/${slug}/editar`);
+  // /receitas é rota pública, então o portão deixa o visitante passar: aqui o login é exigido.
+  if (!usuario) redirect(`/entrar?volta=${encodeURIComponent(`/receitas/${slug}/editar`)}`);
   const r = await receitaPorSlug(slug);
   // Só o autor edita, e só a versão publicada (Review Focus 2).
-  if (!r || r.status !== "aprovada" || r.autor_id !== usuario!.id) notFound();
+  if (!r || r.status !== "aprovada" || r.autor_id !== usuario.id) notFound();
   const [paises, pratos] = await Promise.all([listarPaises(supabase), pratosParaSelect()]);
   return (
     <div className="pagina-form">

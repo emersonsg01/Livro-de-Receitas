@@ -75,7 +75,7 @@ test("aprovação em lote só leva as sem campos incertos (Review Focus 4)", asy
   await criarReceita({ autorId: null, status: "pendente", lote, titulo: `Lote C ${lote}`, incertos: ["quantidade"] });
   await entrarModerador(page);
   await page.goto(`/admin/receitas?lote=${lote}`);
-  await page.getByRole("button", { name: "Aprovar todas sem campos incertos (2)" }).click();
+  await page.getByRole("button", { name: "Aprovar importadas sem campos incertos (2)" }).click();
   const dialogo = page.getByRole("dialog");
   await expect(dialogo).toContainText("Aprovar 2 receitas?");
   await dialogo.getByRole("button", { name: "Confirmar" }).click();
