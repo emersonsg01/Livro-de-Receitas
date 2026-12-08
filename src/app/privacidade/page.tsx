@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Política de Privacidade" };
 
@@ -34,10 +35,10 @@ export default function Privacidade() {
       <p>Somente com provedores necessários para o funcionamento do app: hospedagem e banco de dados (Supabase e Vercel), login social (Google e Meta, se você escolher) e leitura de imagens (Anthropic, quando o site usa o Claude). Seu nome aparece publicamente apenas como autor de receitas e fotos aprovadas.</p>
 
       <h2>4. Por quanto tempo guardamos</h2>
-      <p>Enquanto sua conta existir. Ao excluir a conta, apagamos seus dados pessoais; receitas já aprovadas podem permanecer no ar sem identificar você.</p>
+      <p>Enquanto sua conta existir. Ao excluir a conta, apagamos seu cadastro, suas fotos de pratos e suas receitas ainda não aprovadas; receitas já aprovadas permanecem no ar como de “autor removido”, sem identificar você.</p>
 
       <h2>5. Seus direitos</h2>
-      <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, e revogar consentimentos. A exclusão da conta poderá ser feita pela página de perfil; até lá, ou para qualquer outro pedido, escreva para o contato abaixo e responderemos em até 15 dias.</p>
+      <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, e revogar consentimentos. Você mesmo pode excluir a conta em <Link className="link" href="/perfil/excluir">Perfil › Excluir minha conta</Link>. Para qualquer outro pedido, escreva para o contato abaixo e responderemos em até 15 dias.</p>
 
       <h2>6. Exclusão de dados (login pela Meta/Facebook)</h2>
       <p>Se você entrou pelo Facebook e quer apagar seus dados, use a opção de excluir conta no perfil ou envie um e-mail para o contato abaixo com o assunto “Exclusão de dados”.</p>

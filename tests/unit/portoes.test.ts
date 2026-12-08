@@ -28,3 +28,7 @@ test("sugestões de ingredientes são livres para visitantes", () =>
   expect(destinoPortao({ logado: false }, "/api/ingredientes")).toBeNull());
 test("sugestões de ingredientes são livres para quem está completando o perfil", () =>
   expect(destinoPortao({ ...ok, perfilCompleto: false }, "/api/ingredientes")).toBeNull());
+test("excluir a conta não depende de completar o perfil", () =>
+  expect(destinoPortao({ ...ok, perfilCompleto: false }, "/perfil/excluir")).toBeNull());
+test("visitante em /perfil/excluir vai para entrar", () =>
+  expect(destinoPortao({ logado: false }, "/perfil/excluir")).toBe("/entrar?volta=%2Fperfil%2Fexcluir"));

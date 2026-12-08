@@ -19,7 +19,7 @@ export default async function RevisarReceita({ params, searchParams }: PageProps
   if (!r) notFound();
   const [original, autor, scan, pratos, sugestoes, fotoSugerida] = await Promise.all([
     r.revisao_de ? receitaPorId(r.revisao_de) : Promise.resolve(null),
-    nomeDoAutor(r.autor_id),
+    nomeDoAutor(r.autor_id, r.autor_removido),
     urlPrivada(r.imagem_original),
     pratosParaSelect(),
     sugestoesDaReceita(r.id),

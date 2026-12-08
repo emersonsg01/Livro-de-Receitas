@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { exigirEstado } from "@/lib/exigir-estado";
 import { listarPaises } from "@/lib/perfil/dados";
 import { CamposPerfil } from "@/components/perfil/CamposPerfil";
@@ -58,6 +59,8 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
           <FormSenha origem="perfil" pedirAtual />
         </section>
       )}
+
+      <p className="meta" style={{ textAlign: "center" }}><Link className="link" href="/perfil/excluir">Excluir minha conta</Link></p>
     </div>
   );
 }

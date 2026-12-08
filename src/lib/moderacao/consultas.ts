@@ -72,7 +72,8 @@ export async function filaReceitas(op: { lote: number | null; ordem: "incertezas
   return { itens, semIncertos: semIncertos ?? 0 };
 }
 
-export async function nomeDoAutor(id: string | null): Promise<string> {
+export async function nomeDoAutor(id: string | null, autorRemovido = false): Promise<string> {
+  if (autorRemovido) return "autor removido";
   if (!id) return "Importação";
   return (await nomesDeAutores([id])).get(id) ?? "—";
 }

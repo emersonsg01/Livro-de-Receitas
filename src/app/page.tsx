@@ -5,12 +5,14 @@ import { CartaoReceita } from "@/components/receitas/CartaoReceita";
 import { SeletorIngredientes } from "@/components/receitas/SeletorIngredientes";
 import { fotosRecentes, listarPratos, numerosDoAcervo, receitasRecentes } from "@/lib/receitas/consultas";
 
-export default async function Inicio() {
+export default async function Inicio({ searchParams }: PageProps<"/">) {
+  const contaExcluida = (await searchParams).conta === "excluida";
   const [numeros, pratos, recentes, fotos] = await Promise.all([numerosDoAcervo(), listarPratos(), receitasRecentes(8), fotosRecentes(8)]);
   const n = (v: number) => v.toLocaleString("pt-BR");
 
   return (
     <>
+      {contaExcluida && <p className="aviso-ok" role="status" style={{ margin: "1rem auto 0", maxWidth: 720 }}>Sua conta foi excluída. Obrigado por cozinhar com a gente.</p>}
       <section className="hero" aria-labelledby="titulo-inicio">
         <div className="hero-fundo" aria-hidden="true"><div className="blob b1" /><div className="blob b2" /><div className="blob b3" /></div>
         <span className="ingrediente-voa" aria-hidden="true" style={{ right: "34%", top: "12%" }}>🍅</span>

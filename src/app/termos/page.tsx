@@ -20,7 +20,7 @@ export default function Termos() {
       <ul>
         <li>Você é responsável por manter sua senha em segredo.</li>
         <li>Podemos suspender contas que violem estes termos (spam, conteúdo ofensivo, tentativa de fraude).</li>
-        <li>Você pode pedir a exclusão da sua conta a qualquer momento (veja a <Link className="link" href="/privacidade">Política de Privacidade</Link>).</li>
+        <li>Você pode excluir sua conta a qualquer momento, em <Link className="link" href="/perfil/excluir">Perfil › Excluir minha conta</Link> (veja a <Link className="link" href="/privacidade">Política de Privacidade</Link>).</li>
       </ul>
 
       <h2>4. Conteúdo que você envia</h2>
