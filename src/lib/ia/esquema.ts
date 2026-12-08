@@ -52,10 +52,12 @@ export type Extracao = ExtracaoBruta;
 
 const LIMITE_NUMERO = 10_000;
 
-function inteiroValido(v: number | null): { valor: number | null; incerto: boolean } {
+/** Inteiro dentro dos limites do banco (porções > 0; tempos >= 0), ou null + incerto. */
+function inteiroValido(v: number | null, minimo: number): { valor: number | null; incerto: boolean } {
   if (v === null) return { valor: null, incerto: false };
-  if (!Number.isFinite(v) || v < 0 || v > LIMITE_NUMERO) return { valor: null, incerto: true };
-  return { valor: Math.round(v), incerto: false };
+  const n = Number.isFinite(v) ? Math.round(v) : NaN;
+  if (!(n >= minimo && n <= LIMITE_NUMERO)) return { valor: null, incerto: true };
+  return { valor: n, incerto: false };
 }
 
 function caixaValida(c: Caixa | null): Caixa | null {
@@ -86,7 +88,7 @@ function normalizarReceita(r: ReceitaBruta, paises: Set<string>): ReceitaExtraid
   if (pais && !paises.has(pais)) { pais = null; incertos.add("pais"); }
   const numeros = {} as Record<"porcoes" | "tempo_preparo_min" | "tempo_cozimento_min", number | null>;
   for (const campo of ["porcoes", "tempo_preparo_min", "tempo_cozimento_min"] as const) {
-    const { valor, incerto } = inteiroValido(r[campo]);
+    const { valor, incerto } = inteiroValido(r[campo], campo === "porcoes" ? 1 : 0);
     numeros[campo] = valor;
     if (incerto) incertos.add(campo);
   }

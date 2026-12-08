@@ -6,7 +6,17 @@ import type { ProvedorIA } from "./tipos";
 
 export const MODELO_PADRAO = "claude-opus-5-5";
 
-type ClienteSdk = { beta: { messages: { parse: Anthropic["beta"]["messages"]["parse"] } } };
+type ClienteSdk = { beta: { messages: { create: Anthropic["beta"]["messages"]["create"] } } };
+
+/** O JSON da saída estruturada; null quando cortado ou inválido (quem chama decide pela parada). */
+function lerJsonDaResposta(conteudo: { type: string; text?: string }[]): unknown {
+  const texto = conteudo.filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return null;
+  }
+}
 
 /** Claude com visão e saída estruturada; recusas por política caem no modelo reserva do servidor. */
 export function criarProvedorAnthropic(cliente: ClienteSdk, modelo = MODELO_PADRAO): ProvedorIA {
@@ -16,7 +26,9 @@ export function criarProvedorAnthropic(cliente: ClienteSdk, modelo = MODELO_PADR
     paraleloPadrao: 3,
     async gerar({ sistema, instrucao, paginas }) {
       try {
-        const resp = await cliente.beta.messages.parse({
+        // create, não parse: o parse do SDK lança erro antes de devolver quando o JSON vem cortado
+        // (max_tokens) ou a resposta é uma recusa em texto, e aí a parada nunca seria vista.
+        const resp = await cliente.beta.messages.create({
           model: modelo,
           max_tokens: 16000,
           betas: ["server-side-fallback-2026-07-01"],
@@ -32,7 +44,7 @@ export function criarProvedorAnthropic(cliente: ClienteSdk, modelo = MODELO_PADR
           }],
         });
         return {
-          bruto: resp.parsed_output ?? null,
+          bruto: resp.stop_reason === "refusal" || resp.stop_reason === "max_tokens" ? null : lerJsonDaResposta(resp.content),
           parada: resp.stop_reason === "refusal" ? "recusa" : resp.stop_reason === "max_tokens" ? "limite_tokens" : "ok",
           uso: { entrada: resp.usage.input_tokens, saida: resp.usage.output_tokens },
         };

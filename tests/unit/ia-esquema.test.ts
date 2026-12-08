@@ -46,6 +46,15 @@ describe("normalizarExtracao", () => {
     expect(r.campos_incertos).toEqual(["porcoes", "tempo_preparo_min"]);
   });
 
+  it("porções abaixo de 1 (o banco exige > 0) vira null e incerto; tempo 0 continua válido", () => {
+    for (const porcoes of [0, 0.4]) {
+      const r = normalizarExtracao(extracao(receita({ porcoes, tempo_preparo_min: 0 })), PAISES).receitas[0];
+      expect(r.porcoes).toBeNull();
+      expect(r.tempo_preparo_min).toBe(0);
+      expect(r.campos_incertos).toContain("porcoes");
+    }
+  });
+
   it("quantidade negativa vira null e marca ingredientes; ingrediente sem nome sai", () => {
     const r = normalizarExtracao(extracao(receita({ ingredientes: [
       { texto_original: "-1 ovo", nome: "ovo", quantidade: -1, unidade: null, observacao: null, opcional: false },

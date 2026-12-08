@@ -54,7 +54,7 @@ export function repositorioSupabase(db: Cliente): RepositorioImportacao {
     async falhar(impId, erro, uso, custoUsd) {
       const r = await db.from("importacoes")
         .update({ status: "erro", erro: erro.slice(0, 1000), tokens_entrada: uso.entrada, tokens_saida: uso.saida, custo_usd: custoUsd })
-        .eq("id", impId).select("id");
+        .eq("id", impId).eq("status", "processando").select("id");
       exigir(r, "registrar erro");
     },
     async paises() {

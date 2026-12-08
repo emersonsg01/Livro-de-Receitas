@@ -379,6 +379,9 @@ isOneToOne: false
 "perfil_completo":
 { Args: { "p": Omit<Database["public"]['Tables']["profiles"]['Row'], Database["public"]['Tables']["profiles"]['ComputedFields']> }; Returns: boolean
                            },
+"registrar_extracao_camera":
+{ Args: { "limite": number }; Returns: undefined
+                           },
 "rejeitar_receita":
 { Args: { "alvo": number,"motivo": string }; Returns: undefined
                            },

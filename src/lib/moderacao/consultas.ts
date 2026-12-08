@@ -98,10 +98,13 @@ export type LoteImportacao = {
 export async function lotesImportacao(limite = 50): Promise<LoteImportacao[]> {
   const supabase = await criarClienteServidor();
   const { data } = await supabase.from("lotes")
-    .select("id, livro, criado_em, importacoes(id, arquivo, pagina, status, receitas_geradas, custo_usd, erro)")
+    .select("id, livro, criado_em, importacoes(id, arquivo, pagina, hash, status, receitas_geradas, custo_usd, erro)")
     .order("criado_em", { ascending: false }).limit(limite);
+  // Tentativa interrompida (processando) que já tem tentativa mais nova da mesma página não conta mais.
+  const ultimaPorHash = new Map<string, number>();
+  for (const i of (data ?? []).flatMap((l) => l.importacoes ?? [])) ultimaPorHash.set(i.hash, Math.max(i.id, ultimaPorHash.get(i.hash) ?? 0));
   return (data ?? []).map((l) => {
-    const imps = l.importacoes ?? [];
+    const imps = (l.importacoes ?? []).filter((i) => i.status !== "processando" || ultimaPorHash.get(i.hash) === i.id);
     return {
       id: l.id, livro: l.livro, criadoEm: l.criado_em, paginas: imps.length,
       concluidas: imps.filter((i) => i.status === "concluida").length,

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
+import { createHash } from "node:crypto";
 import { importarLivros, type RepositorioImportacao, type ReceitaParaGravar } from "@/lib/importacao/nucleo";
 import { formatarRelatorio } from "@/lib/importacao/relatorio";
 import { EXTRACAO_SIMULADA } from "@/lib/ia/simulada";
@@ -100,6 +101,14 @@ describe("importarLivros", () => {
     expect(scans.has(r.imagem_sugerida!)).toBe(true);
     expect(r.ingredientes.map((i) => ("ingrediente_id" in i ? i.ingrediente_id : i.nome_sugerido))).toEqual([1, "açúcar", 2, "erva-doce selvagem"]);
     expect(r.ingredientes[0]).toMatchObject({ texto_original: "2 xícaras de fubá", quantidade: 2, unidade: "xícaras" });
+  });
+
+  it("o hash vem dos bytes do arquivo de origem (+ número da página), não do JPEG reencodado", async () => {
+    const { repo, importacoes } = repoMemoria();
+    const { provedor } = provedorFalso(() => [receita("A")]);
+    await importarLivros({ ...opcoes, paralelo: 1 }, { repo, provedor, log: silencio, ...arquivos({ L: ["p1.jpg"] }) });
+    const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+    expect(importacoes[0].hash).toBe(sha(`${sha(await imagem("p1.jpg"))}:1`));
   });
 
   it("pula páginas já concluídas e livros bloqueados", async () => {

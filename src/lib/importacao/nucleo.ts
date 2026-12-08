@@ -165,10 +165,14 @@ export async function importarLivros(opcoes: OpcoesImportacao, deps: Dependencia
     const paginas: Trabalho[] = [];
     for (const arquivo of nomes) {
       try {
-        const lidas = await lerPaginas(await deps.lerArquivo(`${opcoes.raiz}/${livro}/${arquivo}`), extname(arquivo));
+        const bytes = await deps.lerArquivo(`${opcoes.raiz}/${livro}/${arquivo}`);
+        const lidas = await lerPaginas(bytes, extname(arquivo));
         rel.arquivos++;
+        // Hash do arquivo de origem + número da página: não muda se outra versão do sharp/pdfjs
+        // reencodar a página de outro jeito (senão uma atualização faria reimportar tudo).
+        const doArquivo = createHash("sha256").update(bytes).digest("hex");
         for (const pagina of lidas) {
-          const hash = createHash("sha256").update(pagina.bytes).digest("hex");
+          const hash = createHash("sha256").update(`${doArquivo}:${pagina.numero}`).digest("hex");
           paginas.push({ livro, arquivo, numero: paginas.length + 1, pagina, hash });
         }
       } catch (e) {

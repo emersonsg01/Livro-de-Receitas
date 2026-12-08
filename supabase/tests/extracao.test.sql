@@ -1,5 +1,5 @@
 begin;
-select plan(29);
+select plan(33);
 
 -- e1 comum · e2 moderador · e3 admin · e4 outro comum
 insert into auth.users (id, email, instance_id, aud, role) values
@@ -86,7 +86,7 @@ insert into t values ('cam', public.enviar_receita(jsonb_build_object('titulo', 
 insert into t values ('forjada', public.enviar_receita(jsonb_build_object('titulo', 'Forjada', 'tipo', 'doce', 'categoria', 'sobremesa',
   'passos', jsonb_build_array('Asse.'), 'origem', 'livro',
   'imagem_original', 'envios/00000000-0000-0000-0000-0000000000e4/alheio.jpg')));
-select lives_ok($$ insert into public.extracoes_camera default values $$, 'usuário registra a própria leitura de câmera');
+select lives_ok($$ select public.registrar_extracao_camera(2) $$, 'usuário registra a própria leitura de câmera (função com limite)');
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}';
 select is((select count(*) from public.extracoes_camera)::int, 0, 'não vê as leituras de outro usuário');
 reset role;
@@ -123,6 +123,23 @@ reset role;
 -- Importação em paralelo: dois inserts simultâneos com o mesmo título não podem escolher o mesmo slug.
 select ok((select prosrc from pg_proc where proname = 'gerar_slug') like '%pg_advisory_xact_lock%',
   'gerar_slug serializa a escolha do slug (trava por tabela e texto)');
+
+-- Limite da câmera atômico: a contagem e o registro acontecem juntos, com trava por usuário.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}';
+select lives_ok($$ select public.registrar_extracao_camera(2) $$, 'segunda leitura dentro do limite');
+select throws_ok($$ select public.registrar_extracao_camera(2) $$, 'P0001', 'limite_extracoes', 'terceira leitura passa do limite');
+select throws_ok($$ insert into public.extracoes_camera default values $$, '42501', null, 'registro direto (sem a função) é recusado');
+reset role;
+
+-- Nova tentativa de uma página substitui a tentativa anterior que não concluiu (erro ou interrompida).
+insert into public.importacoes (lote_id, arquivo, pagina, hash, status, erro)
+  values (pg_temp.v('lote'), 'cozinha-baiana/p20.jpg', 1, 'hash-retry', 'erro', 'falhou');
+insert into public.importacoes (lote_id, arquivo, pagina, hash, status)
+  values (pg_temp.v('lote'), 'cozinha-baiana/p20.jpg', 1, 'hash-retry', 'processando');
+-- (uma tentativa em andamento não é apagada por outra simultânea: o índice único decide quem conclui)
+select is((select string_agg(status, ',') from public.importacoes where hash = 'hash-retry'), 'processando',
+  'a tentativa anterior com erro some quando a página é tentada de novo');
 
 select * from finish();
 rollback;

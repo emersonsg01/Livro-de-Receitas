@@ -9,9 +9,12 @@ import type { ProvedorIA, RespostaProvedor } from "@/lib/ia/tipos";
 const PAGINA = { tipo: "image/jpeg" as const, base64: "QUJD" };
 const PAISES = new Set(["BR"]);
 
-function sdkFalso(resposta: { parsed_output: unknown; stop_reason: string | null }) {
-  const parse = vi.fn(async (params: Record<string, unknown>) => ({ params, ...resposta, usage: { input_tokens: 1200, output_tokens: 300 } }));
-  return { cliente: { beta: { messages: { parse } } } as never, parse };
+/** Como o SDK real: create devolve o texto cru e o stop_reason (nada é interpretado antes). */
+function sdkFalso(resposta: { texto: string; stop_reason: string | null }) {
+  const create = vi.fn(async (params: Record<string, unknown>) => ({
+    params, stop_reason: resposta.stop_reason, content: [{ type: "text", text: resposta.texto }], usage: { input_tokens: 1200, output_tokens: 300 },
+  }));
+  return { cliente: { beta: { messages: { create } } } as never, create };
 }
 
 function provedorFalso(r: Partial<RespostaProvedor>) {
@@ -22,10 +25,10 @@ function provedorFalso(r: Partial<RespostaProvedor>) {
 
 describe("provedor Anthropic", () => {
   it("monta a requisição com modelo, fallbacks, esforço, formato e uma imagem por página", async () => {
-    const { cliente, parse } = sdkFalso({ parsed_output: EXTRACAO_SIMULADA, stop_reason: "end_turn" });
+    const { cliente, create } = sdkFalso({ texto: JSON.stringify(EXTRACAO_SIMULADA), stop_reason: "end_turn" });
     const r = await criarProvedorAnthropic(cliente).gerar({ sistema: "S", instrucao: "I", paginas: [PAGINA, PAGINA] });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- forma livre da requisição do SDK
-    const req = parse.mock.calls[0][0] as Record<string, any>;
+    const req = create.mock.calls[0][0] as Record<string, any>;
     expect(req.model).toBe("claude-opus-5-5");
     expect(req.max_tokens).toBe(16000);
     expect(req.fallbacks).toBe("default");
@@ -41,12 +44,21 @@ describe("provedor Anthropic", () => {
   });
 
   it("recusa e limite de tokens viram paradas", async () => {
-    const recusa = await criarProvedorAnthropic(sdkFalso({ parsed_output: null, stop_reason: "refusal" }).cliente)
+    const recusa = await criarProvedorAnthropic(sdkFalso({ texto: "Não posso ajudar com isso.", stop_reason: "refusal" }).cliente)
       .gerar({ sistema: "S", instrucao: "I", paginas: [PAGINA] });
-    const limite = await criarProvedorAnthropic(sdkFalso({ parsed_output: null, stop_reason: "max_tokens" }).cliente)
+    const limite = await criarProvedorAnthropic(sdkFalso({ texto: "{\"receitas\": [{\"titulo\": \"Bolo", stop_reason: "max_tokens" }).cliente)
       .gerar({ sistema: "S", instrucao: "I", paginas: [PAGINA] });
     expect(recusa.parada).toBe("recusa");
     expect(limite.parada).toBe("limite_tokens");
+    expect(limite.uso).toEqual({ entrada: 1200, saida: 300 });
+  });
+
+  it("JSON inválido com fim normal vira bruto nulo (o extrator acusa formato), sem exceção do SDK", async () => {
+    const r = await criarProvedorAnthropic(sdkFalso({ texto: "isto não é json", stop_reason: "end_turn" }).cliente)
+      .gerar({ sistema: "S", instrucao: "I", paginas: [PAGINA] });
+    expect(r).toMatchObject({ bruto: null, parada: "ok" });
+    const p = criarProvedorAnthropic(sdkFalso({ texto: "isto não é json", stop_reason: "end_turn" }).cliente);
+    await expect(extrairReceitas(p, [PAGINA], { paises: PAISES, modo: "pagina" })).rejects.toMatchObject({ codigo: "formato" });
   });
 });
 

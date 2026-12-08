@@ -43,15 +43,6 @@ export async function extrairDaFoto(caminho: string): Promise<ResultadoCamera> {
   const provedor = obterProvedorIA();
   if (!provedor) return { ok: false, erro: "A leitura por foto não está disponível neste site. Preencha à mão." };
 
-  const limite = limiteDiario();
-  const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count, error: eConta } = await supabase.from("extracoes_camera")
-    .select("id", { count: "exact", head: true }).eq("usuario_id", user.id).gte("criado_em", desde);
-  if (eConta) return { ok: false, erro: "Não foi possível ler agora. Tente de novo em instantes." };
-  if ((count ?? 0) >= limite) {
-    return { ok: false, erro: `Você chegou ao limite de ${limite} leituras por foto em 24 horas. Tente mais tarde, ou preencha à mão.` };
-  }
-
   const { data: arquivo, error: eBaixar } = await supabase.storage.from("envios").download(chave);
   if (eBaixar || !arquivo) return { ok: false, erro: "Não encontramos a foto enviada. Tente de novo." };
   let paginas;
@@ -61,8 +52,16 @@ export async function extrairDaFoto(caminho: string): Promise<ResultadoCamera> {
     return { ok: false, erro: "Não conseguimos abrir esta imagem. Tente outra foto (JPG ou PNG)." };
   }
 
-  const { error: eRegistro } = await supabase.from("extracoes_camera").insert({ usuario_id: user.id });
-  if (eRegistro) return { ok: false, erro: MSG_BLOQUEADO };
+  // Conta e registra a leitura de uma vez só no banco (pedidos simultâneos não furam o limite).
+  const limite = limiteDiario();
+  const { error: eRegistro } = await supabase.rpc("registrar_extracao_camera", { limite });
+  if (eRegistro) {
+    if (eRegistro.message.includes("limite_extracoes")) {
+      return { ok: false, erro: `Você chegou ao limite de ${limite} leituras por foto em 24 horas. Tente mais tarde, ou preencha à mão.` };
+    }
+    if (eRegistro.message.includes("bloqueado")) return { ok: false, erro: MSG_BLOQUEADO };
+    return { ok: false, erro: "Não foi possível ler agora. Tente de novo em instantes." };
+  }
 
   const [{ data: paises }, { data: canonicos }] = await Promise.all([
     supabase.from("paises").select("codigo"),

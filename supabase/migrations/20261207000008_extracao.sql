@@ -310,3 +310,35 @@ begin
   return candidato;
 end $$;
 revoke all on function public.gerar_slug(text, regclass) from public, anon, authenticated;
+
+-- ===== Limite da câmera atômico: contar e registrar juntos, com trava por usuário (pedidos simultâneos
+-- não passam todos pela contagem antes de algum registrar). O registro direto na tabela fica fechado. =====
+create function public.registrar_extracao_camera(limite int) returns void
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'sem_login' using errcode = '42501'; end if;
+  if public.eh_bloqueado() then raise exception 'bloqueado'; end if;
+  perform pg_advisory_xact_lock(hashtext('camera:' || uid::text));
+  if (select count(*) from public.extracoes_camera
+      where usuario_id = uid and criado_em > now() - interval '24 hours') >= greatest(1, least(limite, 1000)) then
+    raise exception 'limite_extracoes';
+  end if;
+  insert into public.extracoes_camera (usuario_id) values (uid);
+end $$;
+revoke all on function public.registrar_extracao_camera(int) from public, anon;
+grant execute on function public.registrar_extracao_camera(int) to authenticated;
+drop policy "registra a própria" on public.extracoes_camera;
+revoke insert on public.extracoes_camera from authenticated;
+
+-- ===== Nova tentativa de uma página substitui a anterior que terminou em erro
+-- o painel não mostra para sempre um erro que já foi resolvido. =====
+create function public.substituir_tentativa_anterior() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.importacoes where hash = new.hash and id <> new.id and status = 'erro';
+  return new;
+end $$;
+revoke all on function public.substituir_tentativa_anterior() from public, anon, authenticated;
+create trigger importacoes_substitui after insert on public.importacoes
+  for each row execute function public.substituir_tentativa_anterior();
