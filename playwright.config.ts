@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests/e2e",
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1, // um único servidor dev + banco local compartilhado
   retries: 0,
   reporter: "list",
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },

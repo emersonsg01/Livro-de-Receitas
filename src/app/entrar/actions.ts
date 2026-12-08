@@ -6,6 +6,8 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErroAuth } from "@/lib/auth/erros";
 import { caminhoSeguro } from "@/lib/caminho-seguro";
 import { origemAtual } from "@/lib/origem";
+import { lerEstadoUsuario } from "@/lib/estado-usuario";
+import { destinoPortao } from "@/lib/portoes";
 
 export type EstadoForm = { erro?: string; ok?: string };
 
@@ -20,7 +22,10 @@ export async function entrarComEmail(_: EstadoForm, form: FormData): Promise<Est
   const supabase = await criarClienteServidor();
   const { error } = await supabase.auth.signInWithPassword({ email: email.data, password: senha });
   if (error) return { erro: traduzirErroAuth(error) };
-  redirect(caminhoSeguro(form.get("volta")));
+  // O redirect de server action não passa pelo proxy: aplica os portões aqui.
+  const volta = caminhoSeguro(form.get("volta"));
+  const { estado } = await lerEstadoUsuario(supabase);
+  redirect(destinoPortao(estado, volta) ?? volta);
 }
 
 export async function entrarComProvedor(form: FormData): Promise<void> {

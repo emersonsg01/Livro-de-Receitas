@@ -16,25 +16,30 @@ export function SeletorLocal({
   inicial?: { paisCodigo?: string | null; estado?: string | null; cidade?: string | null };
 }) {
   const [pais, setPais] = useState(inicial?.paisCodigo ?? "");
-  const [estados, setEstados] = useState<Estado[] | null>(null);
+  // Listas guardadas com a chave que as gerou; uma chave diferente da atual = ainda carregando.
+  const [estadosDe, setEstadosDe] = useState<{ chave: string; lista: Estado[] } | null>(null);
   const [estado, setEstado] = useState(inicial?.estado ?? "");
-  const [cidades, setCidades] = useState<string[] | null>(null);
+  const [cidadesDe, setCidadesDe] = useState<{ chave: string; lista: string[] } | null>(null);
   const [cidade, setCidade] = useState(inicial?.cidade ?? "");
 
   useEffect(() => {
-    if (!pais) { setEstados(null); return; }
+    if (!pais) return;
     let vivo = true;
-    fetch(`/api/locais?pais=${pais}`).then((r) => r.json()).then((d) => { if (vivo) setEstados(d.estados ?? []); });
+    fetch(`/api/locais?pais=${pais}`).then((r) => r.json()).then((d) => { if (vivo) setEstadosDe({ chave: pais, lista: d.estados ?? [] }); });
     return () => { vivo = false; };
   }, [pais]);
+  const estados = pais && estadosDe?.chave === pais ? estadosDe.lista : null;
 
   const codigoEstado = estados?.find((e) => e.nome === estado)?.codigo;
+  const chaveCidades = pais && codigoEstado ? `${pais}/${codigoEstado}` : "";
   useEffect(() => {
-    if (!pais || !codigoEstado) { setCidades(null); return; }
+    if (!chaveCidades) return;
     let vivo = true;
-    fetch(`/api/locais?pais=${pais}&estado=${encodeURIComponent(codigoEstado)}`).then((r) => r.json()).then((d) => { if (vivo) setCidades(d.cidades ?? []); });
+    const [p, e] = chaveCidades.split("/");
+    fetch(`/api/locais?pais=${p}&estado=${encodeURIComponent(e)}`).then((r) => r.json()).then((d) => { if (vivo) setCidadesDe({ chave: chaveCidades, lista: d.cidades ?? [] }); });
     return () => { vivo = false; };
-  }, [pais, codigoEstado]);
+  }, [chaveCidades]);
+  const cidades = chaveCidades && cidadesDe?.chave === chaveCidades ? cidadesDe.lista : null;
 
   const estadoLivre = estados !== null && estados.length === 0;
   const cidadeLivre = estadoLivre || (cidades !== null && cidades.length === 0);
@@ -43,7 +48,7 @@ export function SeletorLocal({
     <>
       <label className="campo-rotulo" htmlFor="paisCodigo">País</label>
       <select id="paisCodigo" name="paisCodigo" className="entrada" value={pais} required
-        onChange={(e) => { setPais(e.target.value); setEstado(""); setCidade(""); setEstados(null); setCidades(null); }}>
+        onChange={(e) => { setPais(e.target.value); setEstado(""); setCidade(""); }}>
         <option value="" disabled>Escolha o país</option>
         {paises.map((p) => <option key={p.codigo} value={p.codigo}>{p.nome}</option>)}
       </select>

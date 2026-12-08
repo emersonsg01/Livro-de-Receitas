@@ -22,7 +22,8 @@ export function temIdadeMinima(nasc: string, hoje: string): boolean {
   const n = dataValida(nasc);
   const h = dataValida(hoje);
   if (!n || !h) return false;
-  let [a, m, d] = [n[0] + IDADE_MINIMA, n[1], n[2]];
+  const a = n[0] + IDADE_MINIMA;
+  let [m, d] = [n[1], n[2]];
   if (!dataValida(`${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`)) { m = 3; d = 1; }
   const aniversario = `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   return aniversario <= hoje;

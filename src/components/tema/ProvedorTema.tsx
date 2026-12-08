@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   CHAVE_APARENCIA, CHAVE_TEMA, normalizarAparencia, normalizarTema, resolverModo,
   type Aparencia, type Modo, type Tema,
@@ -25,6 +25,13 @@ function lerLocal(chave: string): string | null {
   try { return localStorage.getItem(chave); } catch { return null; }
 }
 
+const CONSULTA_ESCURO = "(prefers-color-scheme: dark)";
+function assinarSistema(avisar: () => void) {
+  const mq = matchMedia(CONSULTA_ESCURO);
+  mq.addEventListener("change", avisar);
+  return () => mq.removeEventListener("change", avisar);
+}
+
 /** Aplica a mudança com a transição circular, se o navegador suportar e o usuário não pediu menos movimento. */
 function comTransicao(mudar: () => void, origem?: PontoClique) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
@@ -42,29 +49,37 @@ function comTransicao(mudar: () => void, origem?: PontoClique) {
 }
 
 export function ProvedorTema({
-  children, temaInicial, aparenciaInicial, aoMudar,
+  children, temaInicial, aparenciaInicial, aoMudar, doPerfil = false,
 }: {
   children: React.ReactNode;
   temaInicial: Tema;
   aparenciaInicial: Aparencia;
   aoMudar?: (p: Preferencias) => void;
+  /** true quando as preferências vieram do perfil do usuário logado (prevalecem sobre o navegador). */
+  doPerfil?: boolean;
 }) {
   const [tema, setTemaEstado] = useState<Tema>(temaInicial);
   const [aparencia, setAparenciaEstado] = useState<Aparencia>(aparenciaInicial);
-  const [sistemaEscuro, setSistemaEscuro] = useState(false);
+  const sistemaEscuro = useSyncExternalStore(assinarSistema, () => matchMedia(CONSULTA_ESCURO).matches, () => false);
   const aoMudarRef = useRef(aoMudar);
-  aoMudarRef.current = aoMudar;
+  useEffect(() => { aoMudarRef.current = aoMudar; }, [aoMudar]);
 
   // Sincroniza com o que o script do <head> já aplicou (localStorage pode diferir do cookie).
+  // Sincroniza com o localStorage só depois da hidratação: lê-lo no render inicial
+  // faria o HTML do servidor (cookie) divergir do cliente.
   useEffect(() => {
-    const mq = matchMedia("(prefers-color-scheme: dark)");
-    setSistemaEscuro(mq.matches);
-    const local = { t: lerLocal(CHAVE_TEMA), a: lerLocal(CHAVE_APARENCIA) };
-    if (local.t) setTemaEstado(normalizarTema(local.t));
-    if (local.a) setAparenciaEstado(normalizarAparencia(local.a));
-    const ouvir = (e: MediaQueryListEvent) => setSistemaEscuro(e.matches);
-    mq.addEventListener("change", ouvir);
-    return () => mq.removeEventListener("change", ouvir);
+    if (doPerfil) {
+      gravar(CHAVE_TEMA, temaInicial);
+      gravar(CHAVE_APARENCIA, aparenciaInicial);
+      return;
+    }
+    const t = lerLocal(CHAVE_TEMA);
+    const a = lerLocal(CHAVE_APARENCIA);
+    /* eslint-disable react-hooks/set-state-in-effect -- sincronização única pós-hidratação */
+    if (t) setTemaEstado(normalizarTema(t));
+    if (a) setAparenciaEstado(normalizarAparencia(a));
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const modo = resolverModo(aparencia, sistemaEscuro);
@@ -86,7 +101,7 @@ export function ProvedorTema({
 
   const setAparencia = useCallback((a: Aparencia, origem?: PontoClique) => {
     comTransicao(() => {
-      document.documentElement.dataset.modo = resolverModo(a, matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.modo = resolverModo(a, matchMedia(CONSULTA_ESCURO).matches);
       setAparenciaEstado(a);
     }, origem);
     gravar(CHAVE_APARENCIA, a);
