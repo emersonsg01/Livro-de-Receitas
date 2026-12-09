@@ -91,3 +91,47 @@ describe("provedor local (OpenAI-compatível)", () => {
     expect(erro.message).toContain("500");
   });
 });
+
+// Sem streaming, o fetch do Node desiste se os cabeçalhos não chegam em 300 s — e um modelo
+// local lento leva mais que isso numa página. Com stream, os cabeçalhos chegam na hora.
+function sse(...eventos: unknown[]) {
+  const texto = eventos.map((e) => `data: ${typeof e === "string" ? e : JSON.stringify(e)}\n\n`).join("");
+  return new Response(texto, { headers: { "content-type": "text/event-stream" } });
+}
+
+describe("provedor local com streaming", () => {
+  it("pede stream com uso no fim", async () => {
+    const f = fetchFalso(resposta(JSON.stringify(EXTRACAO_SIMULADA)));
+    await criarProvedorLocal({ url: "http://x/v1", modelo: "m", fetch: f as never }).gerar(REQ);
+    expect(corpo(f, 0).stream).toBe(true);
+    expect(corpo(f, 0).stream_options).toEqual({ include_usage: true });
+  });
+
+  it("junta os pedaços do stream, lê o finish_reason e o uso", async () => {
+    const json = JSON.stringify(EXTRACAO_SIMULADA);
+    const meio = Math.floor(json.length / 2);
+    const f = fetchFalso(sse(
+      { choices: [{ delta: { role: "assistant" } }] },
+      { choices: [{ delta: { content: json.slice(0, meio) } }] },
+      { choices: [{ delta: { content: json.slice(meio) }, finish_reason: "stop" }] },
+      { choices: [], usage: { prompt_tokens: 50, completion_tokens: 7 } },
+      "[DONE]",
+    ));
+    const r = await criarProvedorLocal({ url: "http://x/v1", modelo: "m", fetch: f as never }).gerar(REQ);
+    expect(r).toEqual({ bruto: EXTRACAO_SIMULADA, parada: "ok", uso: { entrada: 50, saida: 7 } });
+  });
+
+  it("stream cortado por limite de tokens vira limite_tokens", async () => {
+    const f = fetchFalso(sse({ choices: [{ delta: { content: "{\"receitas\": [" }, finish_reason: "length" }] }, "[DONE]"));
+    const r = await criarProvedorLocal({ url: "http://x/v1", modelo: "m", fetch: f as never }).gerar(REQ);
+    expect(r.parada).toBe("limite_tokens");
+  });
+
+  it("tempo esgotado diz que demorou, não que o servidor está desligado", async () => {
+    const f = fetchFalso(Object.assign(new Error("timeout"), { name: "TimeoutError" }));
+    const e = await criarProvedorLocal({ url: "http://x/v1", modelo: "m", fetch: f as never }).gerar(REQ).catch((x) => x);
+    expect(e).toBeInstanceOf(ErroExtracao);
+    expect(e.message).toMatch(/demorou/i);
+    expect(e.message).not.toMatch(/está aberto/);
+  });
+});
