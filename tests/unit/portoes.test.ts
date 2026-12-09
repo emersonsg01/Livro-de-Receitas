@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import { destinoPortao } from "@/lib/portoes";
 
 const ok = { logado: true, perfilCompleto: true, precisaTrocarSenha: false, papel: "usuario" } as const;
@@ -35,4 +35,15 @@ test("visitante em /perfil/excluir vai para entrar", () =>
 test("visitante abre a página e o callback de exclusão de dados da Meta", () => {
   expect(destinoPortao({ logado: false }, "/exclusao-de-dados")).toBeNull();
   expect(destinoPortao({ logado: false }, "/api/meta/exclusao-de-dados")).toBeNull();
+});
+
+describe("papelEfetivo", () => {
+  it("moderador bloqueado vira usuário comum; os outros ficam como estão", async () => {
+    const { papelEfetivo } = await import("@/lib/portoes");
+    expect(papelEfetivo("moderador", true)).toBe("usuario");
+    expect(papelEfetivo("moderador", false)).toBe("moderador");
+    expect(papelEfetivo("admin", true)).toBe("admin");
+    expect(papelEfetivo("usuario", true)).toBe("usuario");
+    expect(papelEfetivo(undefined, false)).toBe("usuario");
+  });
 });

@@ -111,3 +111,14 @@ test("admin promove a moderador e bloqueia; moderador só lê", async ({ page, b
   const { data } = await clienteAdmin().from("profiles").select("papel, bloqueado").eq("user_id", alvo.id).single();
   expect(data).toEqual({ papel: "moderador", bloqueado: true });
 });
+
+test("moderador bloqueado perde o menu e as páginas de moderação", async ({ page }) => {
+  const u = await criarUsuarioConfirmado({ perfilCompleto: true, papel: "moderador" });
+  const { error } = await clienteAdmin().from("profiles").update({ bloqueado: true }).eq("user_id", u.id);
+  if (error) throw error;
+  await entrar(page, u.email, u.senha);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Moderação" })).toHaveCount(0);
+  await page.goto("/admin/fotos");
+  await expect(page).toHaveURL(/\/$/);
+});

@@ -1,5 +1,11 @@
 export type Papel = "usuario" | "moderador" | "admin";
 
+/** Papel que vale para os portões e menus: moderador bloqueado perde a moderação (o banco faz o mesmo em eh_moderador). */
+export function papelEfetivo(papel: Papel | null | undefined, bloqueado: boolean): Papel {
+  if (!papel) return "usuario";
+  return papel === "moderador" && bloqueado ? "usuario" : papel;
+}
+
 export type EstadoUsuario =
   | { logado: false }
   | { logado: true; perfilCompleto: boolean; precisaTrocarSenha: boolean; papel: Papel };

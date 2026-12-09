@@ -1,9 +1,10 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/tipos";
-import type { EstadoUsuario } from "@/lib/portoes";
+import { papelEfetivo, type EstadoUsuario } from "@/lib/portoes";
 
 export type PerfilResumo = {
   papel: "usuario" | "moderador" | "admin";
+  bloqueado: boolean;
   precisa_trocar_senha: boolean;
   perfil_completo: boolean;
   nome: string | null;
@@ -20,7 +21,7 @@ export async function lerEstadoUsuario(
   if (!user) return { estado: { logado: false }, usuario: null, perfil: null };
   const { data } = await supabase
     .from("profiles")
-    .select("papel, precisa_trocar_senha, perfil_completo, nome, sobrenome, tema, aparencia")
+    .select("papel, bloqueado, precisa_trocar_senha, perfil_completo, nome, sobrenome, tema, aparencia")
     .eq("user_id", user.id)
     .maybeSingle();
   const perfil = (data as PerfilResumo | null) ?? null;
@@ -31,7 +32,7 @@ export async function lerEstadoUsuario(
       logado: true,
       perfilCompleto: perfil?.perfil_completo ?? false,
       precisaTrocarSenha: perfil?.precisa_trocar_senha ?? false,
-      papel: perfil?.papel ?? "usuario",
+      papel: papelEfetivo(perfil?.papel, perfil?.bloqueado ?? false),
     },
   };
 }

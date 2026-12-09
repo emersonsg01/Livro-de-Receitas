@@ -35,14 +35,14 @@ function iniciais(nome?: string | null, sobrenome?: string | null, email?: strin
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [jar, supabase] = await Promise.all([cookies(), criarClienteServidor()]);
-  const { usuario, perfil } = await lerEstadoUsuario(supabase);
+  const { usuario, perfil, estado } = await lerEstadoUsuario(supabase);
 
   const doPerfil = Boolean(perfil);
   const tema = perfil ? normalizarTema(perfil.tema) : normalizarTema(jar.get(CHAVE_TEMA)?.value);
   const aparencia = perfil ? normalizarAparencia(perfil.aparencia) : normalizarAparencia(jar.get(CHAVE_APARENCIA)?.value);
   const modoServidor = aparencia === "escuro" ? "escuro" : "claro";
   const cabecalho: UsuarioCabecalho = usuario
-    ? { iniciais: iniciais(perfil?.nome, perfil?.sobrenome, usuario.email), ehModerador: perfil?.papel === "admin" || perfil?.papel === "moderador" }
+    ? { iniciais: iniciais(perfil?.nome, perfil?.sobrenome, usuario.email), ehModerador: estado.logado && estado.papel !== "usuario" }
     : null;
 
   return (
