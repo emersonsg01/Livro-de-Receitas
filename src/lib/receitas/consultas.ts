@@ -3,7 +3,7 @@ import { cache } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Categoria, Dificuldade, TipoReceita } from "@/lib/receitas/tipos";
 import type { Filtros } from "@/lib/receitas/filtros";
-import { faixaDaPagina, maxFaltando } from "@/lib/receitas/filtros";
+import { escaparLike, faixaDaPagina, maxFaltando } from "@/lib/receitas/filtros";
 import type { ResumoReceita } from "@/lib/receitas/tipos";
 import { urlPublica } from "@/lib/imagens/urls";
 import type { Json } from "@/lib/supabase/tipos";
@@ -71,7 +71,7 @@ export async function buscar(f: Filtros): Promise<{ itens: ResumoReceita[]; tota
     ing: f.ing,
     max_faltando: maxFaltando(f) ?? undefined,
     contar_basicos: f.basicos,
-    termo: f.termo || undefined,
+    termo: f.termo ? escaparLike(f.termo) : undefined,
     tipo_f: f.tipo ?? undefined,
     categoria_f: f.categoria ?? undefined,
     continente_f: f.continente ?? undefined,

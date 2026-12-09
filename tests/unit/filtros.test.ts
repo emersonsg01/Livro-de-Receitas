@@ -64,3 +64,14 @@ describe("faixaDaPagina (\"Mais receitas\" acrescenta em vez de trocar)", () => 
     expect(faixaDaPagina(6)).toEqual({ limite: 4 * POR_PAGINA, deslocamento: 2 * POR_PAGINA });
   });
 });
+
+describe("escaparLike", () => {
+  it("%, _ e \ viram literais na busca por nome", async () => {
+    const { escaparLike } = await import("@/lib/receitas/filtros");
+    const b = String.fromCharCode(92);
+    expect(escaparLike("100%")).toBe("100" + b + "%");
+    expect(escaparLike("a_b")).toBe("a" + b + "_b");
+    expect(escaparLike(b)).toBe(b + b);
+    expect(escaparLike("pão de queijo")).toBe("pão de queijo");
+  });
+});

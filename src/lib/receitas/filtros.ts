@@ -70,6 +70,11 @@ export function maxFaltando(f: Filtros): number | null | undefined {
   return n >= FALTANDO_TODAS ? null : n;
 }
 
+/** Escapa %, _ e a barra para o LIKE da busca por nome tratar o texto como literal. */
+export function escaparLike(t: string): string {
+  return t.replace(/[\\%_]/g, (c) => "\\" + c);
+}
+
 /** Monta a query string, omitindo os padrões. */
 export function paraQuery(f: Partial<Filtros>): string {
   const q = new URLSearchParams();

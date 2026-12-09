@@ -25,5 +25,6 @@ export function mensagemPainel(sp: Record<string, string | string[] | undefined>
     sugestao: "Escolha um ingrediente do cadastro para ligar.",
     livro: "Só o admin pode mudar isso.",
   };
-  return { ok: ok[um(sp.ok)], erro: erro[um(sp.erro)] };
+  const de = (t: Record<string, string>, k: string) => (Object.hasOwn(t, k) ? t[k] : undefined);
+  return { ok: de(ok, um(sp.ok)), erro: de(erro, um(sp.erro)) };
 }

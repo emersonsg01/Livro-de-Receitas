@@ -112,3 +112,8 @@ test("página além do fim volta para a primeira", async ({ page }) => {
   await expect(page).not.toHaveURL(/pagina=40/);
   await expect(page.locator(".grade .card").first()).toBeVisible();
 });
+
+test("% no nome é literal, não curinga que traz tudo", async ({ page }) => {
+  await page.goto("/explorar?termo=%25");
+  await expect(page.getByText("Nenhuma receita encontrada com esses filtros.")).toBeVisible();
+});

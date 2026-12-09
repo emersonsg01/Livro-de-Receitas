@@ -39,9 +39,9 @@ export default async function PaginaPrato({ params }: PageProps<"/pratos/[slug]"
         <MapaPrato pinos={pinos} nomesPaises={nomesPaises} />
       </div>
 
-      {continentes.map(([continente, variacoes]) => (
-        <section key={continente} className="continente" aria-labelledby={`cont-${fundoDe(continente)}-${continente.length}`}>
-          <h2 id={`cont-${fundoDe(continente)}-${continente.length}`}><span aria-hidden="true">{EMOJI_CONTINENTE[continente] ?? "🌐"}</span> {continente}</h2>
+      {continentes.map(([continente, variacoes], i) => (
+        <section key={continente} className="continente" aria-labelledby={`continente-${i}`}>
+          <h2 id={`continente-${i}`}><span aria-hidden="true">{EMOJI_CONTINENTE[continente] ?? "🌐"}</span> {continente}</h2>
           <div className="variacoes">
             {variacoes.map((v) => (
               <Link key={v.slug} href={`/receitas/${v.slug}`} className="card var linho">
