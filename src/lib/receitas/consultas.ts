@@ -3,7 +3,7 @@ import { cache } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Categoria, Dificuldade, TipoReceita } from "@/lib/receitas/tipos";
 import type { Filtros } from "@/lib/receitas/filtros";
-import { POR_PAGINA, maxFaltando } from "@/lib/receitas/filtros";
+import { faixaDaPagina, maxFaltando } from "@/lib/receitas/filtros";
 import type { ResumoReceita } from "@/lib/receitas/tipos";
 import { urlPublica } from "@/lib/imagens/urls";
 import type { Json } from "@/lib/supabase/tipos";
@@ -78,8 +78,7 @@ export async function buscar(f: Filtros): Promise<{ itens: ResumoReceita[]; tota
     pais_f: f.pais ?? undefined,
     tempo_max: f.tempo ?? undefined,
     dificuldade_f: f.dificuldade ?? undefined,
-    limite: POR_PAGINA,
-    deslocamento: (f.pagina - 1) * POR_PAGINA,
+    ...faixaDaPagina(f.pagina),
   });
   if (error) throw new Error(`buscar_receitas: ${error.message}`);
   const itens = data ?? [];

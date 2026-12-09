@@ -20,6 +20,13 @@ export const FALTANDO_PADRAO = 2;
 export const FALTANDO_TODAS = 10;
 export const TEMPOS = [30, 60, 120] as const;
 export const POR_PAGINA = 24;
+const PAGINAS_NA_TELA = 4; // 4 × 24 = 96: buscar_receitas devolve no máximo 100 por vez
+
+/** "Mais receitas" acrescenta: a página N mostra da 1ª à N-ésima (até 4 páginas na tela; depois a janela anda). */
+export function faixaDaPagina(pagina: number): { limite: number; deslocamento: number } {
+  const naTela = Math.min(pagina, PAGINAS_NA_TELA);
+  return { limite: naTela * POR_PAGINA, deslocamento: (pagina - naTela) * POR_PAGINA };
+}
 
 type Params = Record<string, string | string[] | undefined>;
 

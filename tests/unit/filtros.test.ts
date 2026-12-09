@@ -51,3 +51,16 @@ describe("maxFaltando (revisão final: 'Qualquer' não tem teto)", () => {
     expect(maxFaltando(lerFiltros({ ing: "1", faltando: "0" }))).toBe(0);
   });
 });
+
+describe("faixaDaPagina (\"Mais receitas\" acrescenta em vez de trocar)", () => {
+  it("cada página traz desde o começo até o fim dela", async () => {
+    const { faixaDaPagina, POR_PAGINA } = await import("@/lib/receitas/filtros");
+    expect(faixaDaPagina(1)).toEqual({ limite: POR_PAGINA, deslocamento: 0 });
+    expect(faixaDaPagina(3)).toEqual({ limite: 3 * POR_PAGINA, deslocamento: 0 });
+  });
+  it("depois de 4 páginas a janela anda, para a página não crescer sem fim", async () => {
+    const { faixaDaPagina, POR_PAGINA } = await import("@/lib/receitas/filtros");
+    expect(faixaDaPagina(4)).toEqual({ limite: 4 * POR_PAGINA, deslocamento: 0 });
+    expect(faixaDaPagina(6)).toEqual({ limite: 4 * POR_PAGINA, deslocamento: 2 * POR_PAGINA });
+  });
+});

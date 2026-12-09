@@ -95,3 +95,20 @@ test("depois de escolher um ingrediente, o foco continua no campo", async ({ pag
   await expect(page.getByRole("button", { name: "Remover arroz" })).toBeVisible();
   await expect(campo).toBeFocused();
 });
+
+test("\"Mais receitas\" acrescenta: a página 2 mostra também os da primeira", async ({ page }) => {
+  await page.goto("/explorar?pagina=2");
+  expect(await page.locator(".grade .card").count()).toBeGreaterThan(24);
+});
+
+test("ingrediente desconhecido na URL é ignorado em vez de zerar a busca", async ({ page }) => {
+  await page.goto("/explorar?ing=99999999");
+  await expect(page.locator(".grade .card").first()).toBeVisible();
+});
+
+test("página além do fim volta para a primeira", async ({ page }) => {
+  await page.goto("/explorar?termo=galinhada&pagina=40");
+  await expect(page).toHaveURL(/termo=galinhada/);
+  await expect(page).not.toHaveURL(/pagina=40/);
+  await expect(page.locator(".grade .card").first()).toBeVisible();
+});

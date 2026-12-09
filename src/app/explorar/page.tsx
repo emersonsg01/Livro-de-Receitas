@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CartaoReceita } from "@/components/receitas/CartaoReceita";
 import { PainelFiltros } from "@/components/receitas/PainelFiltros";
 import { buscar, ingredientesPorIds, opcoesDeFiltro } from "@/lib/receitas/consultas";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Explorar receitas" };
 export default async function Explorar({ searchParams }: PageProps<"/explorar">) {
   const f = lerFiltros(await searchParams);
   const [{ itens, total }, escolhidos, opcoes] = await Promise.all([buscar(f), ingredientesPorIds(f.ing), opcoesDeFiltro()]);
+  if (!itens.length && f.pagina > 1) redirect(`/explorar?${paraQuery({ ...f, pagina: 1 })}`);
   const comIngredientes = f.ing.length > 0;
   const temMais = total > f.pagina * POR_PAGINA;
 
