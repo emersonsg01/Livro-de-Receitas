@@ -6,6 +6,7 @@ import type { Filtros } from "@/lib/receitas/filtros";
 import { POR_PAGINA, maxFaltando } from "@/lib/receitas/filtros";
 import type { ResumoReceita } from "@/lib/receitas/tipos";
 import { urlPublica } from "@/lib/imagens/urls";
+import type { Json } from "@/lib/supabase/tipos";
 
 export type IngredienteDaReceita = {
   id: number; nome: string; quantidade: number | null; unidade: string | null;
@@ -17,7 +18,7 @@ export type ReceitaCompleta = {
   tipo: TipoReceita; categoria: Categoria; porcoes: number | null;
   tempo_preparo_min: number | null; tempo_cozimento_min: number | null; dificuldade: Dificuldade | null;
   passos: string[]; dicas: string | null; imagem: string | null; status: "pendente" | "aprovada" | "rejeitada";
-  fonte: string | null; autor_id: string | null; autor_removido: boolean; revisao_de: number | null;
+  fonte: string | null; autor_id: string | null; autor_removido: boolean; imagem_credito: Json | null; revisao_de: number | null;
   campos_incertos: string[]; imagem_original: string | null; imagem_sugerida: string | null; lote_id: number | null; origem: "livro" | "camera" | "usuario";
   motivo_rejeicao: string | null; criado_em: string;
   pais: { codigo: string; nome: string } | null;
@@ -28,7 +29,7 @@ export type ReceitaCompleta = {
 };
 
 const SELECT_RECEITA = `id, slug, titulo, nome_original, descricao, tipo, categoria, porcoes, tempo_preparo_min, tempo_cozimento_min,
-      dificuldade, passos, dicas, imagem, status, fonte, autor_id, autor_removido, revisao_de, campos_incertos, imagem_original, imagem_sugerida, lote_id, origem,
+      dificuldade, passos, dicas, imagem, imagem_credito, status, fonte, autor_id, autor_removido, revisao_de, campos_incertos, imagem_original, imagem_sugerida, lote_id, origem,
       motivo_rejeicao, criado_em,
       pais:paises(codigo, nome), regiao:regioes(nome), prato:pratos(id, nome, slug),
       receita_ingredientes(ordem, quantidade, unidade, observacao, opcional, ingrediente:ingredientes(id, nome)),

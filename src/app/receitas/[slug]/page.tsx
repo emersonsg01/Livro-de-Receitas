@@ -1,3 +1,4 @@
+import { lerCredito } from "@/lib/imagens/commons";
 import { IlustracaoCategoria } from "@/components/receitas/IlustracaoCategoria";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,12 +27,22 @@ export default async function PaginaReceita({ params }: PageProps<"/receitas/[sl
   const pendentes = uid && r.status === "aprovada" ? await minhasFotosPendentes(r.id, uid) : [];
   const total = (r.tempo_preparo_min ?? 0) + (r.tempo_cozimento_min ?? 0);
   const origem = [r.pais?.nome, r.regiao?.nome].filter(Boolean).join(" · ");
+  const credito = lerCredito(r.imagem_credito);
 
   return (
     <article>
       <div className="receita-topo">
-        <div className={`receita-foto ${fundoDe(r.slug)}`}>
-          {r.imagem ? <img src={r.imagem} alt={`Foto de ${r.titulo}`} /> : <span><IlustracaoCategoria categoria={r.categoria} titulo={r.titulo} /></span>}
+        <div>
+          <div className={`receita-foto ${fundoDe(r.slug)}`}>
+            {r.imagem ? <img src={r.imagem} alt={`Foto de ${r.titulo}`} /> : <span><IlustracaoCategoria categoria={r.categoria} titulo={r.titulo} /></span>}
+          </div>
+          {r.imagem && credito && (
+            <p className="credito-foto">
+              Foto: {credito.autor} · {credito.licenca_url
+                ? <a href={credito.licenca_url} target="_blank" rel="noopener noreferrer">{credito.licenca}</a>
+                : credito.licenca} · via <a href={credito.fonte_url} target="_blank" rel="noopener noreferrer">{new URL(credito.fonte_url).hostname === "commons.wikimedia.org" ? "Wikimedia Commons" : "fonte"}</a>
+            </p>
+          )}
         </div>
         <div>
           <p className="trilha">

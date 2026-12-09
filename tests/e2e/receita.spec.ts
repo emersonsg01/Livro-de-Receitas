@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { criarUsuarioConfirmado, entrar } from "./apoio/usuarios";
+import { clienteAdmin, criarUsuarioConfirmado, entrar } from "./apoio/usuarios";
+import { criarReceita } from "./apoio/receitas";
 
 test("página da receita mostra ingredientes, passos e o prato-mãe", async ({ page }) => {
   await page.goto("/receitas/galinhada");
@@ -33,9 +34,26 @@ test("moderador vê a receita pendente com aviso", async ({ page }) => {
 });
 
 test("receita sem foto mostra a ilustração da categoria, não emoji", async ({ page }) => {
-  await page.goto("/receitas/galinhada");
-  await expect(page.getByRole("img", { name: "Ilustração de prato principal: Galinhada" })).toBeVisible();
+  // receita própria do teste, sem foto (as do acervo ganharam fotos do Commons)
+  const r = await criarReceita({ autorId: null, titulo: `Sem foto e2e ${Date.now()}` });
+  await page.goto(`/receitas/${r.slug}`);
+  await expect(page.getByRole("img", { name: `Ilustração de prato principal: ${r.titulo}` })).toBeVisible();
   await expect(page.locator(".receita-foto")).not.toContainText("🍲");
-  await page.goto("/explorar");
-  await expect(page.locator(".card .foto svg.ilustracao").first()).toBeVisible();
+  await page.goto(`/explorar?termo=${encodeURIComponent(r.titulo)}`);
+  await expect(page.locator(".card").filter({ hasText: r.titulo }).locator(".foto svg.ilustracao")).toBeVisible();
+});
+
+test("foto de capa vinda do Commons mostra o crédito com autor, licença e fonte", async ({ page }) => {
+  const r = await criarReceita({ autorId: null });
+  await clienteAdmin().from("receitas").update({
+    imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Exemplo.jpg/800px-Exemplo.jpg",
+    imagem_credito: { autor: "Maria Silva", licenca: "CC BY-SA 2.0", licenca_url: "https://creativecommons.org/licenses/by-sa/2.0", fonte_url: "https://commons.wikimedia.org/wiki/File:Exemplo.jpg" },
+  }).eq("id", r.id);
+  await page.goto(`/receitas/${r.slug}`);
+  const credito = page.locator(".credito-foto");
+  await expect(credito).toContainText("Foto: Maria Silva");
+  await expect(credito.getByRole("link", { name: "CC BY-SA 2.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-sa/2.0");
+  const fonte = credito.getByRole("link", { name: "Wikimedia Commons" });
+  await expect(fonte).toHaveAttribute("href", "https://commons.wikimedia.org/wiki/File:Exemplo.jpg");
+  await expect(fonte).toHaveAttribute("rel", "noopener noreferrer");
 });

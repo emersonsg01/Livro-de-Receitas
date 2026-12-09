@@ -135,3 +135,8 @@
   .pino, .chip-ing, .receita-foto > span { animation: none; }
   .card, .card .foto > span, .ingredientes li { transition: none; }
 }
+
+/* crédito da foto de capa (Commons etc.) */
+.credito-foto { margin: .5rem .25rem 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.credito-foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.credito-foto a:hover { color: var(--primary); }

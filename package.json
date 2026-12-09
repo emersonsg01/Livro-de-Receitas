@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "admin:criar": "tsx scripts/criar-admin.ts",
-    "importar": "tsx scripts/importar.ts"
+    "importar": "tsx scripts/importar.ts",
+    "fotos:commons": "tsx scripts/fotos-commons.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

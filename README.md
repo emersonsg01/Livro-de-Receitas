@@ -31,6 +31,17 @@ Os botões já aparecem, mas só funcionam com credenciais reais:
 
 Os links dos e-mails usam `token_hash` e são verificados em `/auth/confirm`, então funcionam em qualquer navegador ou aparelho. No ambiente local os modelos ficam em `supabase/templates/` (já configurados em `supabase/config.jsonc`). No Supabase em nuvem, copie o conteúdo de `confirmacao.html` e `recuperacao.html` para **Authentication → Email Templates** ("Confirm signup" e "Reset password").
 
+## Fotos das receitas do acervo
+
+As receitas do acervo usam fotos do [Wikimedia Commons](https://commons.wikimedia.org/) com licença livre (CC0, domínio público, CC BY ou CC BY-SA; nunca NC/ND). A lista escolhida fica em `data/fotos-commons.json` (receita → arquivo do Commons). O script baixa cada foto, reduz para no máximo 1600 px, guarda no bucket `fotos` do projeto e grava o crédito (autor, licença e link), que aparece embaixo da foto na página da receita:
+
+```bash
+npm run fotos:commons              # aplica nas receitas sem foto (local ou, com o .env do projeto em nuvem, em produção)
+npm run fotos:commons -- --forcar  # substitui também as que já têm foto
+```
+
+Se a capa for trocada depois (por exemplo, por uma foto de usuário), o banco apaga o crédito antigo sozinho.
+
 ## Excluir conta
 
 Qualquer pessoa logada exclui a própria conta em **Perfil › Excluir minha conta** (`/perfil/excluir`, digitando EXCLUIR). Saem o cadastro, as fotos de pratos (e os arquivos), as receitas ainda não aprovadas e o acesso; as receitas já aprovadas continuam no ar como de “autor removido”. A conta do administrador não pode ser excluída por aí. Quem entrou pelo Facebook também pode pedir pela Meta (callback acima).
@@ -132,7 +143,7 @@ Nada disso está ligado ainda: o projeto roda localmente. Para colocar no ar:
    npx supabase link --project-ref <ref-do-projeto>
    npx supabase db push        # aplica supabase/migrations (tabelas, regras de acesso, buckets)
    ```
-   O acervo inicial vem dos arquivos de seed (`supabase/seed.sql` e `supabase/seeds/`), que o `db push` não roda. Para levá-lo, use `npx supabase db push --include-seed` uma única vez.
+   O acervo inicial vem dos arquivos de seed (`supabase/seed.sql` e `supabase/seeds/`), que o `db push` não roda. Depois, as fotos do acervo: `npm run fotos:commons` com as variáveis do projeto em nuvem. Para levá-lo, use `npx supabase db push --include-seed` uma única vez.
 2. **Site (Vercel).** Importe o repositório em [vercel.com/new](https://vercel.com/new) (framework Next.js, sem mudar os comandos). Em **Settings › Environment Variables**, cadastre:
    - `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase › Project Settings › API);
    - `SUPABASE_SERVICE_ROLE_KEY` (mesma tela; **nunca** com prefixo `NEXT_PUBLIC_`);
