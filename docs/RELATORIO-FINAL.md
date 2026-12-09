@@ -57,7 +57,6 @@ Gerado em 2026-12-08 a partir dos registros de execução de cada fase. Lista **
 - minimum_password_length 6 no Supabase vs. 8 no app.
 - SeletorLocal desabilitado durante o carregamento não envia o campo; estado/cidade não são validados contra o catálogo no servidor.
 - criar-admin lê só a primeira página de usuários (1000).
-- usuário logado ainda vê /entrar e /cadastro; volta=/entrar volta para o login.
 - getUser/perfil lidos até 3 vezes por requisição (proxy, layout, página) — usar React cache().
 - salvarPreferenciasTema sem portão e sem retorno de erro.
 - faltam testes de server action com perfil incompleto e do caminho real do admin semeado (troca → completar perfil).
@@ -91,10 +90,6 @@ Gerado em 2026-12-08 a partir dos registros de execução de cada fase. Lista **
 
 ### Minors adiados
 
-- %/_ no termo de nome funcionam como curinga (escapar como em sugerir_ingredientes)
-- id de título duplicado entre "África" e "Outros" na página do prato (usar índice)
-- ?ing= com id desconhecido zera resultados sem chip visível
-- página além do fim mostra "0 receitas"; "Mais receitas" substitui em vez de acrescentar, sem página anterior
 - rgba() em sombras e regra morta com #fff em receitas.css (usar --shadow)
 - insert de receita pelo autor aceita slug/origem/lote/imagem arbitrários (Fase 3 passa a inserir por enviar_receita)
 - leitura pública expõe autor_id, aprovado_por, imagem_original, campos_incertos
@@ -129,11 +124,9 @@ Gerado em 2026-12-08 a partir dos registros de execução de cada fase. Lista **
 ### Minors adiados
 
 - aprovarFoto update has no status='pendente' guard — re-graded from Important: a concurrent double approval only leaves an orphan copy in fotos; the visible result is identical (no user-facing effect).
-- mensagemPainel reads object literals — ?ok=__proto__ can return a non-string.
 - ligar_prato accepts pending/nonexistent pratos.
 - moderator edit drops prato_id outside the approved select and texto_original of ingredients (Phase 4 gravar_ingredientes rewrite will keep texto_original).
 - juntar_receitas discards the other recipe's descricao/dicas/fonte and duplicate-ingredient quantities.
-- a blocked moderator keeps moderation powers.
 - enviar_receita has no DB-side size limits for direct RPC calls.
 - FormReceita ingredient/step errors lack per-input aria-invalid.
 
@@ -173,7 +166,6 @@ Gerado em 2026-12-08 a partir dos registros de execução de cada fase. Lista **
 ### Minors adiados
 
 - M-2 erro de banco em criarLote/iniciar aborta o lote sem relatório parcial
-- M-3 IA local lenta (>300 s) cai no headersTimeout do undici com mensagem de "servidor desligado"
 - M-4 fallback json_object da IA local esconde o erro original; 422/500 não tentam o fallback
 - M-5 resolver a última sugestão tira "ingredientes" dos incertos mesmo se a IA marcou por outro motivo
 - M-6 moderação não salva edição de receita só com ingredientes sugeridos até resolver as sugestões
@@ -212,3 +204,14 @@ Gerado em 2026-12-08 a partir dos registros de execução de cada fase. Lista **
 - admin ligado ao Facebook faria o callback responder 500 em toda tentativa
 - classe CSS "ilustracao" sem regra (inofensivo)
 
+## Corrigidos depois da entrega (08/12/2026)
+
+- Fotos reais do Wikimedia Commons em 24 das 25 receitas do acervo, com crédito na página (`npm run fotos:commons`).
+- IA local lê a resposta em stream: não cai mais no limite de 300 s do fetch do Node com mensagem de "servidor desligado"; tempo esgotado tem mensagem própria.
+- Moderador bloqueado perde os poderes de moderação (banco e menus).
+- Quem já entrou é levado ao início ao abrir /entrar ou /cadastro (e o login com volta=/entrar também).
+- "Mais receitas" acrescenta resultados (até 96 na tela); página além do fim volta para a primeira.
+- % e _ na busca por nome são literais.
+- Mensagens do painel ignoram chaves herdadas (?ok=__proto__).
+- Ids dos títulos de continente na página do prato são únicos.
+- ?ing= com id desconhecido: não se reproduz (a busca já ignora o id), nada a corrigir.
