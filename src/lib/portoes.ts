@@ -36,6 +36,7 @@ export function destinoPortao(estado: EstadoUsuario, caminho: string): string | 
   if (estado.precisaTrocarSenha) return casa(caminho, "/trocar-senha") ? null : "/trocar-senha";
   if (!estado.perfilCompleto) return casa(caminho, "/completar-perfil") ? null : "/completar-perfil";
   if (casa(caminho, "/completar-perfil")) return "/";
+  if (casa(caminho, "/entrar") || casa(caminho, "/cadastro")) return "/"; // já entrou
   if (casa(caminho, "/admin") && estado.papel === "usuario") return "/";
   return null;
 }

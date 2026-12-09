@@ -47,3 +47,14 @@ describe("papelEfetivo", () => {
     expect(papelEfetivo(undefined, false)).toBe("usuario");
   });
 });
+
+test("logado em /entrar ou /cadastro vai para o início", () => {
+  expect(destinoPortao(ok, "/entrar")).toBe("/");
+  expect(destinoPortao(ok, "/cadastro")).toBe("/");
+});
+
+test("depois do login com volta=/entrar, vai para o início em vez de voltar ao formulário", () =>
+  expect(destinoPortao(ok, "/entrar") ?? "/entrar").toBe("/"));
+
+test("logado com senha provisória em /entrar vai trocar a senha", () =>
+  expect(destinoPortao({ ...ok, precisaTrocarSenha: true }, "/entrar")).toBe("/trocar-senha"));
